@@ -12,3 +12,5 @@ A trusted client, independent of model-callable tools, should:
 6. Return verified transaction status from the wallet or chain, never infer success from a draft.
 
 No private keys in the MCP or logs. No arbitrary custom_json, authority change, owner-key operations, Hive Engine writes, or automatic retries of transactions. Draft transfer limits are per operation, not spending budgets. The user must verify balances and cumulative spending independently. Do not connect a real signing wallet until dependency audit and end-to-end review are completed.
+
+Local inspection: `npm run review:draft -- draft.json` verifies the structure and policy and prints the full payload with escaped non-ASCII characters. It does not record approval, sign, broadcast or provide authorization to a wallet.

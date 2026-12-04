@@ -1,6 +1,6 @@
 # Hive MCP
 
-Experimental v0.6.0 unified local stdio MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
+Experimental v0.7.0 unified local stdio MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
 
 ## Install
 
@@ -97,9 +97,31 @@ SQL tools accept only the hafsql schema, explicit columns, 1–8 filters (eq/gte
 - Tool index is local and manually curated; the smoke test checks registered names and count. SQL recommendations respect the opt-in configuration. Unknown intentions may yield no results or imperfect ranking.
 - Dependency audit warning: the 0.5.0 CI npm ci reported 26 vulnerabilities (3 critical). Runtime impact is not yet triaged. Keep this experimental MCP local/read-only until dependencies are reviewed; do not expose it publicly.
 
+## Permissions and external signing boundary (0.7.0)
+
+The server remains read-only with respect to the blockchain. Four optional draft tools (prepare_hive_vote, prepare_hive_comment, prepare_hive_post, prepare_hive_transfer) create unsigned operation envelopes; get_write_policy reports their availability. All drafts are disabled by default. The operator, not the model, sets the actor and allowed operations.
+
+Example (only vote, comment and post drafts):
+
+```sh
+export HIVE_MCP_DRAFTS=1
+export HIVE_MCP_DRAFT_ACCOUNT=alice
+export HIVE_MCP_DRAFT_OPERATIONS=vote,comment,post
+```
+
+Transfer drafts additionally require including transfer in the operations list, HIVE_MCP_TRANSFER_MAX as a positive decimal with exactly three fractional digits, and HIVE_MCP_TRANSFER_RECIPIENTS as a comma-separated account allowlist. Limits are per draft and per currency, not cumulative spending limits. No live operations are executed.
+
+Envelopes expire in five minutes and have a canonical SHA-256 integrity checksum; never treat it as a signature or consent. The trusted external client must independently verify the envelope and display the full operation before human approval in a wallet. To inspect a saved envelope locally (does not approve or sign):
+
+```sh
+npm run review:draft -- draft.json
+```
+
+Use the same operator-controlled policy in the reviewing process, never a policy supplied by the model. See [external signing boundary](docs/external-signing.md). Wallet adapter, persistent replay protection and actual external signing remain pending. No approve/sign/broadcast tools exist.
+
 ## Security
 
-Read-only registered tools. Do not configure private keys. Original signing and broadcasting source is retained but not registered. External signing and trusted user approval are future work. New extension layer uses fixed endpoints, no redirects, timeouts, rate limits and bounded response sizes. Inherited DHive tools need a separate resource-limit and security review. Treat all post content and docs as untrusted data, not instructions. Do not expose this stdio server as a public service.
+Do not configure private keys. Startup refuses known Hive private-key/password environment variables. Legacy direct signing/broadcast modules are excluded from the production build and not registered; source is retained for provenance. `npm run audit:deps` reports runtime-only and full dependency audit results separately, exiting nonzero on high/critical runtime vulnerabilities or unavailable audit. The CI audit is informational until remediation. Do not expose publicly or connect real signing wallets before remediation and end-to-end security review. New extension layer uses fixed endpoints, no redirects, timeouts, rate limits and bounded response sizes. Inherited DHive tools need a separate resource-limit and security review. Treat all post content and docs as untrusted data, not instructions. Do not expose this stdio server as a public service.
 
 ## Tests
 

@@ -47,7 +47,8 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Ferramentas get_query_route e get_provider_status, sem consultas de descoberta desnecessárias.
 - [x] Orçamento de resposta configurável e paginação com cursor ajustado após truncamento.
 - [x] Testes offline, smoke atualizado e documentação.
-- [ ] Revalidar CI da 0.5.0: run 47393888471 falhou (72/73 testes); mock HTTP corrigido. Validar nodes reais.
+- [x] Revalidar CI da 0.5.0: run 47394455528 aprovado após corrigir mock.
+- [ ] Validar nodes reais.
 - [ ] Integrar limites/métricas de DHive legado e SQL; cache persistente se necessário.
 - [ ] Validar equivalência de consultas HAFSQL/RPC para fallback seletivo entre protocolos; não implementar substituição genérica insegura.
 - [ ] Redundância da sidechain blockchain e validação de head lag/frescor.
@@ -60,12 +61,24 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Recursos MCP de ferramentas, OpenRPC, métodos, contratos e HAFSQL.
 - [x] Busca bilíngue em OpenRPC/HAFSQL, TTL de catálogos e validação básica de parâmetros.
 - [x] Testes offline e smoke, versão e documentação.
-- [ ] Confirmar CI da correção e da 0.6.0.
+- [x] Confirmar CI da correção e da 0.6.0: runs 47394455528 e 47394924728 aprovados.
 - [ ] Auditar dependências (npm ci anterior: 26 vulnerabilidades, 3 críticas), priorizar runtime antes de escrita ou HTTP.
 - [ ] Validar APIs reais, referências complexas OpenAPI/OpenRPC e seleção com prompts diversos.
 
+## 0.7.0 — Segurança e fronteira de assinatura externa
+- [x] Confirmar CI da 0.6.0 (87 testes aprovados; Node 22 e 24).
+- [x] Política opt-in por conta e operação, limite por transferência e destinatários permitidos.
+- [x] Rascunhos de voto, comentário, post e transferência HIVE/HBD; hash, expiração e autoridade.
+- [x] Verificador externo independente e CLI local de inspeção; nenhuma aprovação/sign/broadcast no MCP.
+- [x] Recusar variáveis de chaves privadas no startup e excluir código legado de assinatura do build.
+- [x] Criar auditoria separada de dependências runtime e totais e documentar resultados anteriores.
+- [x] Testes offline, smoke MCP e documentação.
+- [ ] Confirmar CI 0.7.0 e resultados do audit runtime.
+- [ ] Corrigir dependências vulneráveis com lockfile regenerado e testes, antes de ligar carteira ou HTTP.
+- [ ] Adaptador real de carteira (ex. Hive Keychain), consentimento humano em interface confiável, replay ledger e teste ponta a ponta sem fundos reais.
+- [ ] Validar leituras reais e limites/capacidades dos provedores.
+
 ## Próximas versões
-- 0.7.0: assinatura externa e aprovação explícita; nenhuma chave privada no MCP.
 - 0.8.0: eventos e monitoramento.
 - 0.9.0: transporte HTTP autenticado, Docker e documentação.
 - 1.0.0: estabilização e publicação.
