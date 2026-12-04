@@ -4,7 +4,7 @@ import {listHafEndpoints} from '../src/extensions/hafsql-rest';
 import haf from './fixtures/hafsql-openapi.json';
 describe('local bilingual tool retrieval',()=>{
  test('normalizes accents and punctuation',()=>expect(normalize('Cotação de HIVE_ENGINE')).toBe('cotacao de hive engine'));
- test('indexes every tool exactly once',()=>{expect(toolCatalog).toHaveLength(66);expect(new Set(toolCatalog.map(x=>x.name)).size).toBe(66);});
+ test('indexes every tool exactly once',()=>{expect(toolCatalog).toHaveLength(76);expect(new Set(toolCatalog.map(x=>x.name)).size).toBe(76);});
  test.each([['qual meu Hive Power','get_hive_power'],['saldo do token BEE','get_engine_balances'],['cotação do token','get_token_price'],['snaps mais votados','get_snaps_page']])('ranks %s', (q,name)=>expect(searchTools(q,undefined,3,false)[0]?.name).toBe(name));
  test('respects provider and SQL configuration',()=>{expect(searchTools('saldo','hive_engine',10,false).every(x=>x.provider==='hive_engine')).toBe(true);expect(searchTools('postgres tabela',undefined,20,false).some(x=>x.name==='hafsql_query_table')).toBe(false);expect(searchTools('postgres tabela',undefined,20,true).some(x=>x.name==='hafsql_query_table')).toBe(true);});
  test('returns no result for unmatched text',()=>expect(searchTools('zzzxxyyqq',undefined,3,false)).toEqual([]));
@@ -20,3 +20,5 @@ describe('RPC schema checks',()=>{
 });
 
 test('draft suggestions obey permissions',()=>{expect(searchTools('preparar transferencia',undefined,20,false).some(x=>x.name==='prepare_hive_transfer')).toBe(false);expect(searchTools('preparar transferencia',undefined,20,false,['transfer']).some(x=>x.name==='prepare_hive_transfer')).toBe(true);});
+
+test('monitor recommendations respect operator opt-in',()=>{expect(searchTools('monitorar preço token BEE',undefined,20,false).some(x=>x.name==='watch_token_price')).toBe(false);expect(searchTools('monitorar preço token BEE',undefined,3,false,[],true)[0]?.name).toBe('watch_token_price');});

@@ -1,7 +1,7 @@
 # Estado do projeto
 
 Atualizado: 2026-12-04
-Versão: 0.7.1 experimental (implementação e auditoria validadas na branch de segurança).
+Versão: 0.8.0 experimental (implementação publicada; CI pendente).
 Branch de entrega: main.
 
 ## Evidências anteriores
@@ -36,5 +36,16 @@ Branch de entrega: main.
 - Testes antigos dependentes de DHive ficam preservados como referência; suíte offline e smoke continuam suportadas, com testes de compatibilidade RPC.
 - Lockfile regenerado por npm e npm audit fix sem --force: 79845946697fd33661aba38e214525058b3e9044. Run 47397321015, job 145266200319, passou npm ci, build, 109 testes offline e 2 smoke tests em Node 22; npm audit runtime e total: 0 vulnerabilidades conhecidas. 383 entradas no lockfile; DHive ausente. CI final torna auditoria runtime bloqueante. Workflow temporário de regeneração removido. Run 47397583954: auditoria bloqueante, build, testes offline e smoke aprovados nos jobs Node 22 e 24, no commit 81fb5cc1bcddaace93164b1181f5de0f7a24812e.
 
+## Entrega 0.8.0
+- CI 0.7.1 main: runs 47397725981 e 47397720672 concluídos com sucesso.
+- 76 ferramentas registradas (66 anteriores + 10 de monitoramento), 2 prompts. Sem nova dependência.
+- src/monitoring/model.ts, store.ts, sample.ts, monitor.ts: política de tipos, persistência JSON privada e atômica, lock exclusivo, amostragem RPC, scheduler e fila.
+- 6 watchers: preço negociado de token, posts, menções, transferências HIVE/HBD nativas, reservas de pools, Snaps diretos. Primeira observação cria baseline sem alertas antigos; mudanças de preço/pool relativas ao último alerta; deduplicação limitada.
+- HIVE_MCP_MONITOR=1 opt-in; HIVE_MCP_MONITOR_DIR opcional. Até 20 watchers, 200 eventos retidos, 4 MB estado, intervalo 60–86400s, tick 5s sequencial, backoff. Reuso RPC limitado/cache. Remoção preserva eventos anteriores.
+- get_watch_events usa cursor nextSeq, informa descarte e lacuna por retenção; possível lacuna de fonte quando janela cheia sem sobreposição. Sem promessa de completude ou entrega exatamente uma vez.
+- Commits de implementação: 2bd1472daf62fc19c47b99152ba0c3cf2ae954f5 e e4f0b0cfabbb4bc71660d13f5715953287258df5.
+- Testes offline e smoke atualizados; CI da 0.8.0 ainda não confirmada.
+- Sem daemon independente, push, webhooks, histórico completo, confirmação irreversível ou carteira. Só monitora com processo MCP ativo. Nenhum watcher real criado nesta sessão. API real não validada. Lock de crash exige revisão manual antes de remover. Não armazena memos nem corpos completos; texto remoto não é instrução.
+
 ## Próxima ação
-Conferir CI da main após promoção (a matriz candidata já passou); validar RPCs reais e manter auditoria. Próximo estágio: 0.8.0 eventos/monitoramento somente leitura. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.
+Conferir CI 0.8.0, corrigir falhas e validar provedores em leitura real. Próximo estágio: 0.9.0 transporte HTTP autenticado, Docker e documentação, somente após revisão de segurança. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.

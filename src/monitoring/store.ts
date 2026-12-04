@@ -23,12 +23,12 @@ export class FileStore implements Store{
  load():State{
   if(!existsSync(this.file))return emptyState();
   const st=lstatSync(this.file);
-  if(!st.isFile()||st.isSymbolicLink()||st.size>2000000||(process.platform!=='win32'&&(st.mode&0o077)!==0))throw Error('Unsafe or oversized monitoring state');
+  if(!st.isFile()||st.isSymbolicLink()||st.size>4000000||(process.platform!=='win32'&&(st.mode&0o077)!==0))throw Error('Unsafe or oversized monitoring state');
   return stateSchema.parse(JSON.parse(readFileSync(this.file,'utf8')));
  }
  save(s:State){
   if(this.closed)throw Error('Monitoring store closed');
-  const data=JSON.stringify(stateSchema.parse(s));if(Buffer.byteLength(data)>2000000)throw Error('Monitoring state exceeds disk budget');
+  const data=JSON.stringify(stateSchema.parse(s));if(Buffer.byteLength(data)>4000000)throw Error('Monitoring state exceeds disk budget');
   const temp=join(this.dir,'monitor-'+randomUUID()+'.tmp');
   const fd=openSync(temp,'wx',0o600);
   try{try{writeFileSync(fd,data);fsyncSync(fd);}finally{closeSync(fd);}renameSync(temp,this.file);}

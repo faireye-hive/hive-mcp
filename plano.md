@@ -89,10 +89,20 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Auditoria total 0; tornar falha runtime bloqueante na CI.
 - [x] Validar branch de remediação em Node 22; manter escrita desativada.
 - [x] Confirmar CI candidata final em Node 22/24 e audit bloqueante: run 47397583954.
-- [ ] Conferir CI da main após promoção.
+- [x] Conferir CI da main após promoção: runs 47397725981 e 47397720672 concluídos com sucesso.
+
+## 0.8.0 — Monitoramento e eventos
+- [x] Conferir CI da 0.7.1 na main.
+- [x] Monitor opcional local, estado JSON privado e persistente, lock de processo, fila limitada e sequência.
+- [x] Watchers de preços, publicações, menções, transferências nativas, reservas de pools e Snaps.
+- [x] Baseline inicial, deduplicação limitada, backoff, execução sequencial e limites.
+- [x] Ferramentas de gestão e leitura paginada de eventos; catálogo bilíngue e opt-in.
+- [x] Testes offline e smoke, documentação e versão.
+- [ ] Confirmar CI 0.8.0, auditoria e validar APIs reais.
+- [ ] Melhorar detecção de lacunas, cursores upstream, finality e backfill.
+- [ ] Serviço independente, push/webhooks ou integração cliente: etapa futura, sem escrita automática.
 
 ## Próximas versões
-- 0.8.0: eventos e monitoramento.
 - 0.9.0: transporte HTTP autenticado, Docker e documentação.
 - 1.0.0: estabilização e publicação.
 

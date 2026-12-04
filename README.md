@@ -1,6 +1,6 @@
 # Hive MCP
 
-Experimental v0.7.1 unified local stdio MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
+Experimental v0.8.0 unified local stdio MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
 
 ## Install
 
@@ -122,6 +122,23 @@ Use the same operator-controlled policy in the reviewing process, never a policy
 ## Dependency remediation (0.7.1)
 
 The read-only compatibility adapter now shares the bounded RPC stack instead of loading DHive. Runtime dependencies are pinned to MCP SDK 1.32.2 and Zod 4.6.7. Unused direct dependencies and legacy build tooling are removed. See [dependency remediation](docs/dependency-remediation.md). The security candidate passed npm ci, build, 109 offline tests, 2 MCP smoke tests and npm audit on Node 22 (run 47397321015). Both runtime and full audit reported zero known vulnerabilities. Final candidate matrix run 47397583954 passed Node 22 and 24 and the blocking audit.
+
+## Monitoring and local events (0.8.0)
+
+Opt in with operator environment (not a tool argument):
+
+```sh
+export HIVE_MCP_MONITOR=1
+# Optional; choose a private dedicated directory per MCP instance:
+export HIVE_MCP_MONITOR_DIR="$HOME/.local/state/hive-mcp/monitor"
+npm start
+```
+
+Tools: watch_token_price (last traded SWAP.HIVE price), watch_new_posts, watch_mentions, watch_transfers (native HIVE/HBD, no memos), watch_liquidity_pool (base/quote reserve changes), watch_snaps (latest peak.snaps direct replies), list_watchers, remove_watcher, get_watch_events, get_monitor_status. Intervals 60–86400 seconds (default 300); price/pool percentage threshold default 5. Example: call watch_token_price with {"symbol":"BEE","interval":300,"threshold":5}. First successful observation initializes a baseline silently; later price/reserve changes are relative to the last alert baseline. New items are deduplicated within bounded history. These are observations, not trading signals.
+
+The scheduler runs only while the MCP process is alive; one poll at a time, one scheduling tick every 5 seconds, maximum 20 watchers; shared RPC limits/cache/failover, exponential backoff. Local state uses a private directory (0700), atomic JSON writes (0600), 4 MB disk cap and exclusive lock; no extra runtime dependency. One instance per state directory. If a crash leaves monitor.lock, confirm no other process uses the directory before removing the stale lock. Corrupt/unsafe state fails closed. Local state persists across restarts; no separate daemon, webhook, notification push or transaction execution.
+
+Read get_watch_events with after=0, limit=10, then persist the returned nextSeq in the client and use it as after on subsequent requests. Events remain until evicted (200 retained), with dropped/historyGap signals. Removing a watcher retains its prior events. A possible_gap event indicates a bounded full window with no overlap; absence of a gap marker does not guarantee completeness. Provider failures are reflected in list_watchers. Polling can miss updates, especially during downtime, fast markets, high-volume histories, or changing Snap containers. No irreversible/finality guarantee, no Hive Engine transfer history, no nested Snaps or full backfill. All remote text is untrusted data. See [monitoring guide](docs/monitoring.md).
 
 ## Security
 

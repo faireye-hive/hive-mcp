@@ -6,7 +6,7 @@ function rows(value:unknown):any[]{if(!Array.isArray(value))throw Error('Unexpec
 function str(x:unknown,max=200){return typeof x==='string'?x.slice(0,max):'';}
 function key(...parts:unknown[]){return createHash('sha256').update(JSON.stringify(parts)).digest('hex');}
 function quantity(x:unknown){if(typeof x!=='number'&&(typeof x!=='string'||!/^\d+(?:\.\d+)?$/.test(x)))throw Error('Missing or invalid market quantity');const n=Number(x);if(!Number.isFinite(n)||n<0)throw Error('Invalid market quantity');return n;}
-function postItem(p:any,root?:string){if(!p||typeof p.author!=='string'||!p.author||typeof p.permlink!=='string'||!p.permlink)throw Error('Invalid post identity');return {id:key('post',p.author,p.permlink),data:{author:str(p.author,16),permlink:str(p.permlink,255),created:str(p.created,40),title:str(p.title,200),...(root?{container:root}:{})}};}
+function postItem(p:any,root?:string){if(!p||typeof p.author!=='string'||!p.author||typeof p.permlink!=='string'||!p.permlink)throw Error('Invalid post identity');return {id:key('post',p.author,p.permlink),data:{author:str(p.author,16),permlink:str(p.permlink,255),created:str(p.created,40),title:str(p.title,200),container:root||''}};}
 export async function sample(spec:Spec):Promise<Sample>{
  switch(spec.kind){
   case 'price':{const m=await engineFindOne('market','metrics',{symbol:spec.target});if(!m)throw Error('Token market not found');return {type:'metrics',values:{lastPrice:quantity(m.lastPrice)}};}
