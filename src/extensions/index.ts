@@ -1,25 +1,12 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { z } from 'zod';
-import { successJson,errorResponse,successText } from '../utils/response';
-import { NODE,ENGINE,DOC,request,methods,isReadMethod,rpc } from './rpc';
-function safe(fn:()=>Promise<unknown>){return fn().then(data=>{const encoded=JSON.stringify(data);return encoded.length>24000?successJson({truncated:true,preview:encoded.slice(0,23000)}):successJson(data);}).catch(e=>errorResponse(String(e)));}
-const username=z.string().min(3).max(16).regex(/^[a-z0-9.-]+$/);
-const symbol=z.string().min(1).max(20).regex(/^[A-Z0-9.]+$/);
-const limit=z.number().int().min(1).max(50).default(20);
-const offset=z.number().int().min(0).max(100000).default(0);
-function engine(contract:string,table:string,query:object,limit:number,offset=0){return rpc(ENGINE,'find',{contract,table,query,limit,offset,indexes:[]});}
+import { registerOpenRpcTools } from './openrpc';
+import { registerEngineTools } from './engine';
+import { registerSocialTools } from './social';
+import { registerAccountTools } from './accounts';
+export { compactReplies } from './social';
 export function registerExtensions(server:McpServer){
- server.tool('list_methods','Search the official Hive OpenRPC read-only catalog.',{query:z.string().max(200).default(''),api:z.string().max(80).optional(),limit},({query,api,limit})=>safe(async()=> (await methods()).filter(m=>isReadMethod(m.name)&&(!api||m.name.startsWith(api+'.'))&&[m.name,m.summary,m.description].join(' ').toLowerCase().includes(query.toLowerCase())).slice(0,limit).map(m=>({name:m.name,summary:(m.summary||m.description||'').slice(0,180)}))));
- server.tool('get_method_schema','Get official RPC parameters and example.',{method:z.string().max(160)},({method})=>safe(async()=>{const found=(await methods()).find(m=>m.name===method&&isReadMethod(m.name));if(!found)throw Error('Unknown or blocked method');return {...found,examples:found.examples?.slice(0,1)};}));
- server.tool('hive_rpc_call','Call a catalogued read-only Hive method.',{method:z.string().max(160),params:z.union([z.array(z.unknown()),z.record(z.unknown())]).optional()},({method,params})=>safe(async()=>{const found=(await methods()).find(m=>m.name===method);if(!found||!isReadMethod(method))throw Error('Unknown or blocked method');const actual=params??(found.paramStructure==='by-position'?[]:{});if((found.paramStructure==='by-position'&&!Array.isArray(actual))||(found.paramStructure==='by-name'&&Array.isArray(actual)))throw Error('Wrong parameter structure');return rpc(NODE,method,actual);}));
- server.tool('fetch_doc_page','Read official Hive developer docs.',{path:z.string().max(400)},async({path})=>{try{if(!path.startsWith('/')||path.startsWith('//')||path.includes('\\'))throw Error('Expected relative documentation path');const url=new URL(path,DOC);if(url.origin!==DOC)throw Error('Blocked host');const html=await request(url.href);return successText(html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,20000));}catch(e){return errorResponse(String(e));}});
- server.tool('get_engine_tokens','List Hive Engine token definitions.',{symbol:symbol.optional(),limit,offset},({symbol,limit,offset})=>safe(()=>engine('tokens','tokens',symbol?{symbol}:{},limit,offset)));
- server.tool('get_engine_balances','Get Hive Engine balances including stake fields.',{account:username,symbol:symbol.optional(),limit,offset},({account,symbol,limit,offset})=>safe(()=>engine('tokens','balances',{account,...(symbol?{symbol}:{})},limit,offset)));
- server.tool('get_token_price','Get Hive Engine market metrics in SWAP.HIVE.',{symbol},({symbol})=>safe(()=>engine('market','metrics',{symbol},1)));
- server.tool('get_liquidity_pools','Get Hive Engine liquidity pools.',{tokenPair:z.string().regex(/^[A-Z0-9.]+:[A-Z0-9.]+$/).optional(),limit,offset},({tokenPair,limit,offset})=>safe(()=>engine('marketpools','pools',tokenPair?{tokenPair}:{},limit,offset)));
- server.tool('get_liquidity_positions','Get account liquidity positions.',{account:username,limit,offset},({account,limit,offset})=>safe(()=>engine('marketpools','liquidityPositions',{account},limit,offset)));
- server.tool('get_latest_replies','Get direct replies, newest or highest vote count first.',{author:username,permlink:z.string().min(1).max(256),sort:z.enum(['latest','votes']).default('latest'),limit},({author,permlink,sort,limit})=>safe(async()=>compactReplies(await rpc(NODE,'condenser_api.get_content_replies',[author,permlink]),sort,limit)));
- server.tool('get_latest_snaps','Find latest peak.snaps container and direct replies.',{sort:z.enum(['latest','votes']).default('latest'),limit},({sort,limit})=>safe(async()=>{const posts=await rpc(NODE,'bridge.get_account_posts',{account:'peak.snaps',sort:'posts',limit:5});const post=posts.find((p:any)=>p.author==='peak.snaps');if(!post)throw Error('No snaps container found');const replies=await rpc(NODE,'condenser_api.get_content_replies',[post.author,post.permlink]);return {author:post.author,permlink:post.permlink,totalDirectReplies:replies.length,replies:compactReplies(replies,sort,limit)};}));
- server.tool('get_hive_power','Calculate owned and effective HP from vesting shares.',{account:username},({account})=>safe(async()=>{const [accounts,props]=await Promise.all([rpc(NODE,'condenser_api.get_accounts',[[account]]),rpc(NODE,'condenser_api.get_dynamic_global_properties',[])]);if(!accounts.length)throw Error('Account not found');const a=accounts[0];const ratio=parseFloat(props.total_vesting_fund_hive)/parseFloat(props.total_vesting_shares);const owned=parseFloat(a.vesting_shares);const effective=owned+parseFloat(a.received_vesting_shares)-parseFloat(a.delegated_vesting_shares);if(![ratio,owned,effective].every(Number.isFinite))throw Error('Invalid vesting data');return {account,ownedHivePower:owned*ratio,effectiveHivePower:effective*ratio};}));
+ registerOpenRpcTools(server);
+ registerEngineTools(server);
+ registerSocialTools(server);
+ registerAccountTools(server);
 }
-export function compactReplies(replies:any[],sort:'latest'|'votes',limit:number){if(!Array.isArray(replies))throw Error('Unexpected replies result');return [...replies].sort((a,b)=>sort==='votes'?Number(b.net_votes||0)-Number(a.net_votes||0):String(b.created).localeCompare(String(a.created))).slice(0,limit).map(r=>({author:r.author,permlink:r.permlink,created:r.created,votes:r.net_votes,body:String(r.body||'').slice(0,1000)}));}

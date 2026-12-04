@@ -1,0 +1,11 @@
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { z } from 'zod';
+import { successText,errorResponse } from '../utils/response';
+import { NODE,DOC,request,methods,isReadMethod,rpc } from './rpc';
+import { safe,limit } from './common';
+export function registerOpenRpcTools(server:McpServer){
+ server.tool('list_methods','Search the official Hive OpenRPC read-only catalog.',{query:z.string().max(200).default(''),api:z.string().max(80).optional(),limit},({query,api,limit})=>safe(async()=> (await methods()).filter(m=>isReadMethod(m.name)&&(!api||m.name.startsWith(api+'.'))&&[m.name,m.summary,m.description].join(' ').toLowerCase().includes(query.toLowerCase())).slice(0,limit).map(m=>({name:m.name,summary:(m.summary||m.description||'').slice(0,180)}))));
+ server.tool('get_method_schema','Get official RPC parameters and example.',{method:z.string().max(160)},({method})=>safe(async()=>{const found=(await methods()).find(m=>m.name===method&&isReadMethod(m.name));if(!found)throw Error('Unknown or blocked method');return {...found,examples:found.examples?.slice(0,1)};}));
+ server.tool('hive_rpc_call','Call a catalogued read-only Hive method.',{method:z.string().max(160),params:z.union([z.array(z.unknown()),z.record(z.unknown())]).optional()},({method,params})=>safe(async()=>{const found=(await methods()).find(m=>m.name===method);if(!found||!isReadMethod(method))throw Error('Unknown or blocked method');const actual=params??(found.paramStructure==='by-position'?[]:{});if((found.paramStructure==='by-position'&&!Array.isArray(actual))||(found.paramStructure==='by-name'&&Array.isArray(actual)))throw Error('Wrong parameter structure');return rpc(NODE,method,actual);}));
+ server.tool('fetch_doc_page','Read official Hive developer docs.',{path:z.string().max(400)},async({path})=>{try{if(!path.startsWith('/')||path.startsWith('//')||path.includes('\\'))throw Error('Expected relative documentation path');const url=new URL(path,DOC);if(url.origin!==DOC)throw Error('Blocked host');const html=await request(url.href);return successText(html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,20000));}catch(e){return errorResponse(String(e));}});
+}

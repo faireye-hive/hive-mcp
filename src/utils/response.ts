@@ -24,13 +24,21 @@ export interface ErrorResponse {
 
 export type Response = SuccessResponse | ErrorResponse;
 
+// Bound legacy responses too. Keep JSON valid when the payload is too large.
+function boundedJson(data:unknown):string {
+ const json=JSON.stringify(data,null,2);
+ if(json===undefined)return 'null';
+ if(json.length<=24000)return json;
+ return JSON.stringify({truncated:true,originalChars:json.length,preview:json.slice(0,3500)});
+}
+
 // Create a successful JSON response
 export function successJson(data: unknown): Response {
   return {
     content: [
       {
         type: 'text',
-        text: JSON.stringify(data, null, 2),
+        text: boundedJson(data),
         mimeType: 'application/json',
       },
     ],
