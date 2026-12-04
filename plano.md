@@ -4,12 +4,14 @@
 Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os resultados de CI. Atualizar estado.md a cada entrega com alterações, evidências, limitações e próximo passo. Atualizar este plano quando prioridades mudarem. Não marcar testes como aprovados sem resultado observado. Não registrar segredos.
 
 ## 0.2.0 — Estabilização
-- [ ] Separar registro OpenRPC, Hive Engine, social e contas em módulos, preservando os nomes e argumentos das 19 ferramentas existentes.
-- [ ] Limitar respostas MCP, preservar JSON válido e distinguir truncamento de erro.
-- [ ] Extrair lógica testável de Hive Power e ordenação de replies, melhorar validação.
-- [ ] Adicionar testes determinísticos sem rede e smoke test MCP via stdio.
-- [ ] Configurar GitHub Actions para npm ci, build e testes offline.
-- [ ] Atualizar README, versão e estado.md; registrar pendências de validação real.
+- [x] Separar registro OpenRPC, Hive Engine, social e contas em módulos, preservando nomes e argumentos das 19 ferramentas.
+- [x] Limitar respostas MCP e manter JSON válido, sinalizando truncamento.
+- [x] Extrair lógica de Hive Power e replies e melhorar validação.
+- [x] Adicionar testes determinísticos, transporte HTTP simulado e smoke test MCP via stdio com fixture OpenRPC.
+- [x] Configurar GitHub Actions para npm ci, build e testes offline em Node 22 e 24.
+- [x] Atualizar README, versão e estado.md.
+- [ ] Confirmar resultado de CI; corrigir eventuais erros antes de declarar 0.2.0 estável.
+- [ ] Realizar smoke test de leitura contra nodes reais (sem credenciais), incluindo Snaps e Hive Engine.
 
 ## Próximas versões
 - 0.3.0: Hive Engine genérico (contratos, tabelas, find, findOne, blocos, transações e mercado).

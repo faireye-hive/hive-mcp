@@ -1,4 +1,4 @@
-import { isReadMethod } from '../src/extensions/rpc';
+import { isReadMethod,request,rpc } from '../src/extensions/rpc';
 import { compactReplies } from '../src/extensions/social';
 import { calculateHivePower } from '../src/extensions/accounts';
 import { safe,formatResult } from '../src/extensions/common';
@@ -26,4 +26,21 @@ describe('response bounds',()=>{
  test('keeps oversized results valid JSON, including escaped text',()=>{const result=successJson({body:'"\\\n'.repeat(30000)});expect(result.content[0].text.length).toBeLessThanOrEqual(24000);expect(JSON.parse(result.content[0].text).truncated).toBe(true);});
  test('returns structured error for absent results',()=>expect(formatResult(undefined).isError).toBe(true));
  test('captures rejected requests',async()=>expect((await safe(async()=>{throw Error('offline')})).isError).toBe(true));
+});
+
+describe('mocked HTTP transport',()=>{
+ afterEach(()=>jest.restoreAllMocks());
+ test('uses POST and refuses redirects',async()=>{
+  const mock=jest.spyOn(globalThis,'fetch').mockResolvedValue(new Response(JSON.stringify({jsonrpc:'2.0',id:1,result:[{name:'alice'}]})));
+  expect(await rpc('https://api.hive.blog/','condenser_api.get_accounts',[['alice']])).toEqual([{name:'alice'}]);
+  expect(mock).toHaveBeenCalledWith('https://api.hive.blog/',expect.objectContaining({method:'POST',redirect:'error'}));
+ });
+ test('rejects oversized responses',async()=>{
+  jest.spyOn(globalThis,'fetch').mockResolvedValue(new Response('x'.repeat(100)));
+  await expect(request('https://developers.hive.io/',undefined,10)).rejects.toThrow('Response too large');
+ });
+ test('propagates JSON-RPC errors',async()=>{
+  jest.spyOn(globalThis,'fetch').mockResolvedValue(new Response(JSON.stringify({error:{code:-32601,message:'Method not found'}})));
+  await expect(rpc('https://api.hive.blog/','missing',[])).rejects.toThrow('Method not found');
+ });
 });
