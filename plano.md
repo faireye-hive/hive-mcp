@@ -88,7 +88,8 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Regenerar package-lock.json com npm; run 47397321015: build, 109 testes offline, 2 smoke e audit runtime 0 em Node 22.
 - [x] Auditoria total 0; tornar falha runtime bloqueante na CI.
 - [x] Validar branch de remediação em Node 22; manter escrita desativada.
-- [ ] Confirmar CI final em Node 22/24 após promoção.
+- [x] Confirmar CI candidata final em Node 22/24 e audit bloqueante: run 47397583954.
+- [ ] Conferir CI da main após promoção.
 
 ## Próximas versões
 - 0.8.0: eventos e monitoramento.

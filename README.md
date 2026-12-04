@@ -121,7 +121,7 @@ Use the same operator-controlled policy in the reviewing process, never a policy
 
 ## Dependency remediation (0.7.1)
 
-The read-only compatibility adapter now shares the bounded RPC stack instead of loading DHive. Runtime dependencies are pinned to MCP SDK 1.32.2 and Zod 4.6.7. Unused direct dependencies and legacy build tooling are removed. See [dependency remediation](docs/dependency-remediation.md). The security candidate passed npm ci, build, 109 offline tests, 2 MCP smoke tests and npm audit on Node 22 (run 47397321015). Both runtime and full audit reported zero known vulnerabilities. The final matrix CI remains the release check.
+The read-only compatibility adapter now shares the bounded RPC stack instead of loading DHive. Runtime dependencies are pinned to MCP SDK 1.32.2 and Zod 4.6.7. Unused direct dependencies and legacy build tooling are removed. See [dependency remediation](docs/dependency-remediation.md). The security candidate passed npm ci, build, 109 offline tests, 2 MCP smoke tests and npm audit on Node 22 (run 47397321015). Both runtime and full audit reported zero known vulnerabilities. Final candidate matrix run 47397583954 passed Node 22 and 24 and the blocking audit.
 
 ## Security
 

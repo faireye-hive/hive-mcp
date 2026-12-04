@@ -1,8 +1,8 @@
 # Estado do projeto
 
 Atualizado: 2026-12-04
-Versão: 0.7.1 candidata validada em Node 22; promoção para main após atualização final.
-Branch de trabalho: security/0.7.1.
+Versão: 0.7.1 experimental (implementação e auditoria validadas na branch de segurança).
+Branch de entrega: main.
 
 ## Evidências anteriores
 - 0.2.0, 0.3.0, 0.4.0: CI aprovado nos runs 47388751616, 47390195447 e 47391812850.
@@ -34,7 +34,7 @@ Branch de trabalho: security/0.7.1.
 - Base main 172547f0e7307f279915e9766e2f209d8f40323e; CI 47396490491 concluída com sucesso funcional (auditoria informativa).
 - Código candidato remove DHive/dotenv, troca adaptador de leitura, elimina ferramentas de build e Babel não necessárias, fixa SDK 1.32.2 e Zod 4.6.7.
 - Testes antigos dependentes de DHive ficam preservados como referência; suíte offline e smoke continuam suportadas, com testes de compatibilidade RPC.
-- Lockfile regenerado por npm e npm audit fix sem --force: 79845946697fd33661aba38e214525058b3e9044. Run 47397321015, job 145266200319, passou npm ci, build, 109 testes offline e 2 smoke tests em Node 22; npm audit runtime e total: 0 vulnerabilidades conhecidas. 383 entradas no lockfile; DHive ausente. CI final torna auditoria runtime bloqueante. Workflow temporário de regeneração removido.
+- Lockfile regenerado por npm e npm audit fix sem --force: 79845946697fd33661aba38e214525058b3e9044. Run 47397321015, job 145266200319, passou npm ci, build, 109 testes offline e 2 smoke tests em Node 22; npm audit runtime e total: 0 vulnerabilidades conhecidas. 383 entradas no lockfile; DHive ausente. CI final torna auditoria runtime bloqueante. Workflow temporário de regeneração removido. Run 47397583954: auditoria bloqueante, build, testes offline e smoke aprovados nos jobs Node 22 e 24, no commit 81fb5cc1bcddaace93164b1181f5de0f7a24812e.
 
 ## Próxima ação
-Confirmar CI final da 0.7.1 em Node 22/24; validar RPCs reais e manter auditoria. Próximo estágio: 0.8.0 eventos/monitoramento somente leitura. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.
+Conferir CI da main após promoção (a matriz candidata já passou); validar RPCs reais e manter auditoria. Próximo estágio: 0.8.0 eventos/monitoramento somente leitura. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.
