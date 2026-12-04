@@ -1,7 +1,7 @@
 # Estado do projeto
 
 Atualizado: 2026-12-04
-Versão: 0.8.0 experimental (implementação publicada e CI aprovada).
+Versão: 0.9.0 experimental (código publicado; validação pendente).
 Branch de entrega: main.
 
 ## Evidências anteriores
@@ -47,5 +47,14 @@ Branch de entrega: main.
 - Run intermediário 47398730463 falhou no teste de catálogo (contagem antiga); atualizado na entrega final. Run 47399071977 do commit 41eff078da436fb199df5fe77ef70fa001f33ea0: jobs Node 22 e 24 e auditoria concluídos com sucesso; 124 testes offline em 10 suítes, smoke MCP aprovado, npm audit runtime e total 0 vulnerabilidades conhecidas no momento da execução.
 - Sem daemon independente, push, webhooks, histórico completo, confirmação irreversível ou carteira. Só monitora com processo MCP ativo. Nenhum watcher real criado nesta sessão. API real não validada. Lock de crash exige revisão manual antes de remover. Não armazena memos nem corpos completos; texto remoto não é instrução.
 
+## Entrega 0.9.0
+- CI 0.8.0 final main 47399231705 aprovado.
+- 76 ferramentas preservadas; nenhuma nova dependência. Stdio padrão; HTTP opt-in usando SDK Streamable HTTP stateless JSON, MCP novo por POST, monitor único por processo.
+- src/http/config.ts, server.ts, src/server.ts: token obrigatório via env/arquivo, comparação de hash constante, Host explícito, rejeição de Origin, bind loopback padrão, limites de corpo/cabeçalho/conexões/requisições. /healthz liveness sem dados sensíveis.
+- HTTP é single-tenant; rascunhos e PostgreSQL desabilitados, acesso de leitura e monitor compartilhado opcional. Sem OAuth, SSE GET, sessões, push ou assinatura. TLS externo exigido para acesso não local; nenhum deploy efetuado.
+- Dockerfile multi-stage Node 24, usuário node; Compose loopback, volume privado, root read-only, capabilities removidas. Base por tag, scan de imagem pendente.
+- Commit de transporte a5f022136f89445bb26059a1ef1e6e7fdb8f9cb7. Smoke HTTP, CI container e docs adicionados nesta entrega; resultado CI ainda não confirmado.
+- Limites não substituem proteção proxy contra tráfego anônimo. Nenhuma chave real, transação, watcher live ou serviço público iniciado. Validação real dos provedores pendente.
+
 ## Próxima ação
-Validar provedores em leitura real; manter auditoria e conferir CI dos commits seguintes. Próximo estágio: 0.9.0 transporte HTTP autenticado, Docker e documentação, somente após revisão de segurança. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.
+Confirmar CI 0.9.0 incluindo Docker e auditoria, corrigir falhas; validar provedores reais, revisar segurança de aplicação e documentar limitações antes da 1.0.0. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.

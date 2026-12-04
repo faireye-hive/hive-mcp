@@ -35,3 +35,20 @@ jobs:
           cache: npm
       - name: Runtime and full dependency audit (blocks high/critical runtime findings)
         run: npm run audit:deps
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t hive-mcp:ci .
+      - name: Container smoke
+        shell: bash
+        run: |
+          TOKEN=$(openssl rand -hex 32)
+          docker run -d --name hive-mcp-ci -p 127.0.0.1:3000:3000 --read-only --tmpfs /tmp --cap-drop ALL -e HIVE_MCP_HTTP_TOKEN="$TOKEN" hive-mcp:ci
+          trap 'docker rm -f hive-mcp-ci >/dev/null 2>&1 || true' EXIT
+          for i in {1..30}; do curl -fsS http://127.0.0.1:3000/healthz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:3000/healthz
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3000/mcp)" = 401
+          curl -fsS -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"docker-ci","version":"1"}}}' http://127.0.0.1:3000/mcp | grep -q '"serverInfo"'
+          test "$(docker exec hive-mcp-ci id -u)" != 0

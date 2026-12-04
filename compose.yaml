@@ -1,0 +1,21 @@
+services:
+  hive-mcp:
+    build: .
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      HIVE_MCP_HTTP_TOKEN: ${HIVE_MCP_HTTP_TOKEN:?Set a random HIVE_MCP_HTTP_TOKEN}
+      HIVE_MCP_MONITOR: ${HIVE_MCP_MONITOR:-0}
+      HIVE_MCP_HTTP_ALLOWED_HOSTS: ${HIVE_MCP_HTTP_ALLOWED_HOSTS:-localhost:3000}
+    volumes:
+      - hive-monitor:/data/monitor
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    restart: unless-stopped
+volumes:
+  hive-monitor:

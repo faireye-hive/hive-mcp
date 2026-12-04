@@ -103,8 +103,17 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [ ] Melhorar detecção de lacunas, cursores upstream, finality e backfill.
 - [ ] Serviço independente, push/webhooks ou integração cliente: etapa futura, sem escrita automática.
 
+## 0.9.0 — Transporte HTTP e Docker
+- [x] Conferir CI da 0.8.0 main: run 47399231705 aprovado.
+- [x] Streamable HTTP stateless JSON, stdio preservado, instância MCP por request e monitor compartilhado.
+- [x] Bearer obrigatório, Host allowlist, rejeitar Origin, loopback padrão, limites HTTP.
+- [x] Bloquear rascunhos e SQL no modo remoto; sem chaves, assinatura ou broadcast.
+- [x] Docker multi-stage, usuário não root, Compose loopback e volume.
+- [x] Smoke HTTP, testes de rejeição, CI container e documentação.
+- [ ] Confirmar CI 0.9.0 e auditoria; validar Docker e APIs reais.
+- [ ] Revisar segurança de aplicação, TLS proxy, OAuth/multi-tenant se necessário; sem deploy público nesta entrega.
+
 ## Próximas versões
-- 0.9.0: transporte HTTP autenticado, Docker e documentação.
 - 1.0.0: estabilização e publicação.
 
 Escopo: preservar licença ISC e atribuições; somente leitura por padrão. Priorizar compatibilidade e testes antes de adicionar ferramentas.

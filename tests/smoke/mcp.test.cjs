@@ -4,7 +4,7 @@ const path=require('node:path');
 const {Client}=require('@modelcontextprotocol/sdk/client/index.js');
 const {StdioClientTransport}=require('@modelcontextprotocol/sdk/client/stdio.js');
 test('MCP starts, registers expected tools and denies write tools',{timeout:30000},async()=>{
- const client=new Client({name:'hive-mcp-test',version:'0.8.0'},{capabilities:{}});
+ const client=new Client({name:'hive-mcp-test',version:'0.9.0'},{capabilities:{}});
  const transport=new StdioClientTransport({command:process.execPath,args:[path.resolve(__dirname,'../../dist/index.js')],env:{HIVE_OPENRPC_PATH:path.resolve(__dirname,'../fixtures/openrpc.json'),HAFSQL_OPENAPI_PATH:path.resolve(__dirname,'../fixtures/hafsql-openapi.json'),HAFSQL_SQL_ENABLED:'0',HIVE_MCP_MONITOR:'0',HIVE_MCP_DRAFTS:'0'}});
  try{
   await client.connect(transport);
@@ -63,7 +63,7 @@ test('MCP starts, registers expected tools and denies write tools',{timeout:3000
 });
 
 test('opt-in drafts remain unsigned and cannot self-approve',{timeout:30000},async()=>{
- const client=new Client({name:'draft-test',version:'0.8.0'},{capabilities:{}});
+ const client=new Client({name:'draft-test',version:'0.9.0'},{capabilities:{}});
  const transport=new StdioClientTransport({command:process.execPath,args:[path.resolve(__dirname,'../../dist/index.js')],env:{HIVE_MCP_DRAFTS:'1',HIVE_MCP_DRAFT_ACCOUNT:'alice',HIVE_MCP_DRAFT_OPERATIONS:'vote',HAFSQL_SQL_ENABLED:'0',HIVE_MCP_MONITOR:'0'}});
  try{
   await client.connect(transport);
@@ -83,7 +83,7 @@ test('opt-in drafts remain unsigned and cannot self-approve',{timeout:30000},asy
 test('enabled monitor starts empty and exposes event cursor without network',{timeout:30000},async()=>{
  const fs=require('node:fs'),os=require('node:os');
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'hive-mcp-monitor-'));
- const client=new Client({name:'monitor-test',version:'0.8.0'},{capabilities:{}});
+ const client=new Client({name:'monitor-test',version:'0.9.0'},{capabilities:{}});
  const transport=new StdioClientTransport({command:process.execPath,args:[path.resolve(__dirname,'../../dist/index.js')],env:{HIVE_MCP_MONITOR:'1',HIVE_MCP_MONITOR_DIR:dir,HAFSQL_SQL_ENABLED:'0',HIVE_MCP_DRAFTS:'0'}});
  try{
   await client.connect(transport);

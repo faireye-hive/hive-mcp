@@ -1,6 +1,6 @@
 # Hive MCP
 
-Experimental v0.8.0 unified local stdio MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
+Experimental v0.9.0 unified stdio and authenticated HTTP MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
 
 ## Install
 
@@ -140,9 +140,20 @@ The scheduler runs only while the MCP process is alive; one poll at a time, one 
 
 Read get_watch_events with after=0, limit=10, then persist the returned nextSeq in the client and use it as after on subsequent requests. Events remain until evicted (200 retained), with dropped/historyGap signals. Removing a watcher retains its prior events. A possible_gap event indicates a bounded full window with no overlap; absence of a gap marker does not guarantee completeness. Provider failures are reflected in list_watchers. Polling can miss updates, especially during downtime, fast markets, high-volume histories, or changing Snap containers. No irreversible/finality guarantee, no Hive Engine transfer history, no nested Snaps or full backfill. All remote text is untrusted data. See [monitoring guide](docs/monitoring.md).
 
+## Remote HTTP and Docker (0.9.0)
+
+Stdio remains default. For authenticated local HTTP:
+
+```sh
+export HIVE_MCP_HTTP_TOKEN="$(node -p "require('node:crypto').randomBytes(32).toString('hex')")"
+npm run start:http
+```
+
+Use http://127.0.0.1:3000/mcp with a Bearer Authorization header; GET /healthz for liveness. Or run docker compose up --build -d with the token exported. Docker publishes loopback only by default. Stateless JSON Streamable HTTP, no SSE/session resumption; single trusted operator, no OAuth or multi-tenant support. Draft and SQL opt-in capabilities are forbidden in HTTP mode. Monitoring is optional and shared between authorized clients. Nonlocal access requires explicit bind opt-in, exact Host allowlist and trusted HTTPS proxy/private tunnel. See [HTTP and Docker guide](docs/http.md). No public deployment or wallet signing is enabled.
+
 ## Security
 
-Do not configure private keys. Startup refuses known Hive private-key/password environment variables. Legacy direct signing/broadcast modules are excluded from the production build and not registered; source is retained for provenance. `npm run audit:deps` reports runtime-only and full dependency audit results separately, exiting nonzero on high/critical runtime vulnerabilities or unavailable audit. Runtime high/critical findings or unavailable audit now fail CI. The 0.7.1 candidate audit reported zero known vulnerabilities; this is a point-in-time dependency audit, not proof of application security. Do not expose publicly or connect real signing wallets before end-to-end security review. New extension layer uses fixed endpoints, no redirects, timeouts, rate limits and bounded response sizes. Inherited read tools now use the same bounded RPC adapter; live compatibility remains to be tested. Treat all post content and docs as untrusted data, not instructions. Do not expose this stdio server as a public service.
+Do not configure private keys. Startup refuses known Hive private-key/password environment variables. Legacy direct signing/broadcast modules are excluded from the production build and not registered; source is retained for provenance. `npm run audit:deps` reports runtime-only and full dependency audit results separately, exiting nonzero on high/critical runtime vulnerabilities or unavailable audit. Runtime high/critical findings or unavailable audit now fail CI. The 0.7.1 candidate audit reported zero known vulnerabilities; this is a point-in-time dependency audit, not proof of application security. Do not expose publicly or connect real signing wallets before end-to-end security review. New extension layer uses fixed endpoints, no redirects, timeouts, rate limits and bounded response sizes. Inherited read tools now use the same bounded RPC adapter; live compatibility remains to be tested. Treat all post content and docs as untrusted data, not instructions. Do not expose the unaudited HTTP backend directly to the public internet; use the documented trusted deployment boundary.
 
 ## Tests
 
