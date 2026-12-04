@@ -52,6 +52,7 @@ export class Monitor{
    if(this.stopped)return;
    const s=structuredClone(this.state),w=s.watchers.find(w=>w.id===next.id);if(!w)return;
    const at=this.now();
+   if(!sample)failed=true;
    if(!failed&&sample){try{this.apply(s,w,sample,at);}catch{failed=true;}}
    if(failed){
     // Discard partially applied events/baselines on malformed samples.

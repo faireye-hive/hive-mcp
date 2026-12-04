@@ -122,13 +122,14 @@ add('local',[
  ['prepare_hive_post','Prepare unsigned post; external approval required','preparar publicar artigo rascunho'],
  ['prepare_hive_transfer','Prepare unsigned HIVE HBD transfer; external approval required','preparar transferencia enviar hive hbd rascunho']
 ]);
+add('local',[["watch_token_price","Monitor token last traded price in SWAP.HIVE","monitorar acompanhar preco cotacao token"],["watch_new_posts","Monitor new public posts of an account","monitorar acompanhar novas publicacoes"],["watch_mentions","Monitor public mention notifications","monitorar acompanhar mencoes"],["watch_transfers","Monitor public native HIVE/HBD transfers","monitorar acompanhar transferencias"],["watch_liquidity_pool","Monitor pool reserve percentage changes","monitorar acompanhar pool liquidez"],["watch_snaps","Monitor new direct Snaps replies","monitorar acompanhar snaps"],["list_watchers","List local configured watchers","listar monitoramentos"],["remove_watcher","Remove local watcher","remover monitoramento"],["get_watch_events","Read local event queue by sequence cursor","eventos alertas monitoramento"],["get_monitor_status","Read local monitoring status","status monitoramento"]]);
 export const toolCatalog:readonly ToolEntry[]=entries;
-export function searchTools(query:string,provider:string|undefined,limit:number,sqlEnabled:boolean,draftAllowed:readonly string[]=[]){
+export function searchTools(query:string,provider:string|undefined,limit:number,sqlEnabled:boolean,draftAllowed:readonly string[]=[],monitorEnabled=false){
  const normalized=normalize(query);
  const engine=/\b(hive engine|swap hive|bee|leo|token|tokens|nft|pool|pools)\b/.test(normalized);
  const hivePower=/\b(hp|hive power|vesting|vests)\b/.test(normalized);
  const haf=/\b(hafsql|postgres|sql|indexado|indexed)\b/.test(normalized);
- return entries.filter(e=>(!e.name.startsWith('prepare_hive_')||draftAllowed.includes(e.name.slice('prepare_hive_'.length)))&&(!provider||e.provider===provider)&&(sqlEnabled||e.provider!=='hafsql_sql'||e.name==='hafsql_sql_status')).map((e,i)=>{
+ return entries.filter(e=>(monitorEnabled||!e.name.startsWith('watch_')&&!['list_watchers','remove_watcher','get_watch_events'].includes(e.name))&&(!e.name.startsWith('prepare_hive_')||draftAllowed.includes(e.name.slice('prepare_hive_'.length)))&&(!provider||e.provider===provider)&&(sqlEnabled||e.provider!=='hafsql_sql'||e.name==='hafsql_sql_status')).map((e,i)=>{
   let score=relevance(query,e.name+' '+e.description+' '+e.aliases);
   if(score&&engine&&e.provider==='hive_engine')score+=12;
   if(score&&engine&&/\b(saldo|saldos|balance|balances|stake)\b/.test(normalized)&&e.name==='get_engine_balances')score+=20;
@@ -136,6 +137,7 @@ export function searchTools(query:string,provider:string|undefined,limit:number,
   if(score&&hivePower&&!engine&&e.name==='get_hive_power')score+=25;
   if(score&&haf&&e.provider.startsWith('hafsql'))score+=12;
   if(normalized.includes('snaps')&&e.name==='get_snaps_page')score+=20;
+  if(score&&monitorEnabled&&/\b(monitorar|monitoramento|acompanhar|watch|monitor|alerta|alertas)\b/.test(normalized)&&e.name.startsWith('watch_'))score+=50;
   return {name:e.name,provider:e.provider,description:e.description,score,i};
  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.i-b.i).slice(0,limit).map(({i,...x})=>x);
 }

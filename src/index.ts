@@ -6,7 +6,7 @@ import { registerExtensions } from './extensions';
 import { rejectKeyEnvironment } from './security/drafts';
 async function main(){
  rejectKeyEnvironment();
- const server=new McpServer({name:'hive-mcp',version:'0.7.1'});
+ const server=new McpServer({name:'hive-mcp',version:'0.8.0'});
  registerTools(server);registerPrompts(server);registerExtensions(server);
  await server.connect(new StdioServerTransport());
 }

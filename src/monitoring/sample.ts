@@ -16,12 +16,12 @@ export async function sample(spec:Spec):Promise<Sample>{
    const a=rows(await rpc(NODE,'bridge.account_notifications',{account:spec.target,limit:50}));
    return {type:'items',windowFull:a.length>=50,items:a.slice(0,50).map(n=>{
     if(!n||typeof n.type!=='string'||(typeof n.id!=='number'&&typeof n.id!=='string'))throw Error('Notification identity unavailable');
-    return {id:key('notification',String(n.id)),...(n.type==='mention'?{data:{type:'mention',date:str(n.date||n.created,40),url:str(n.url,500),message:str(n.msg||n.message,300)}}:{})};
+    return {id:key('notification',String(n.id)),...(n.type==='mention'?{data:{type:'mention',date:str(n.date||n.created,40),url:str(n.url,255),message:str(n.msg||n.message,200)}}:{})};
    })};
   }
   case 'transfers':{
    const a=rows(await rpc(NODE,'condenser_api.get_account_history',[spec.target,-1,100]));
-   return {type:'items',windowFull:a.length>=100,items:a.slice(-101).map(row=>{
+   return {type:'items',windowFull:a.length>=100,items:a.slice(-101).reverse().map(row=>{
     if(!Array.isArray(row)||!Number.isSafeInteger(row[0])||!Array.isArray(row[1]?.op))throw Error('Invalid history identity');
     const [type,o]=row[1].op;const data:Payload|undefined=type==='transfer'&&o&&(o.from===spec.target||o.to===spec.target)?{from:str(o.from,16),to:str(o.to,16),amount:str(o.amount,80),transactionId:str(row[1].trx_id,80),timestamp:str(row[1].timestamp,40),direction:o.from===spec.target?'outgoing':'incoming'}:undefined;
     return {id:key('history',row[0],row[1].trx_id),...(data?{data}:{})};
