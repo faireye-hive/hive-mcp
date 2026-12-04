@@ -102,3 +102,27 @@ jobs:
         env:
           HAFSQL_SQL_PASSWORD: hafsql_public
         run: npm run test:sql:live
+  image-audit:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[scan]'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: docker build -t hive-mcp:scan .
+      - name: Scan OS and application dependencies (HIGH and CRITICAL block)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0, verified signed release tag
+        with:
+          version: v0.77.0
+          scan-type: image
+          image-ref: hive-mcp:scan
+          scanners: vuln
+          vuln-type: os,library
+          severity: HIGH,CRITICAL
+          ignore-unfixed: false
+          exit-code: '1'
+          format: table
+          cache: false

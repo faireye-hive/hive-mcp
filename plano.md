@@ -128,8 +128,10 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Conferir CI final rc.1: 47410620648 aprovada.
 - [x] Reforçar TLS PostgreSQL, CA do sistema, isolamento libpq e descarte de resposta RPC recusada.
 - [x] Adicionar verificação SQL pública somente leitura e ampliar testes de Hive/Engine.
-- [ ] Confirmar CI, SQL e testes live; registrar bloqueios.
-- [ ] Scan da imagem e revisão de aplicação; publicação npm somente autorizada.
+- [x] Run 47411668772: 127 testes offline, 5 smoke, Docker, Compose, npm pack e auditoria 0 aprovados; 41/41 checks live RPC/REST aprovados.
+- [ ] SQL live: servidor público não suporta SSL (run 47411668772); preservar verify-full, não rebaixar segurança. Aguardar suporte TLS pelo provedor ou alternativa confiável.
+- [x] Adicionar CI explícita de scan de imagem (Trivy action fixada por SHA, versão do scanner fixa, HIGH/CRITICAL bloqueantes).
+- [ ] Confirmar resultado do scan e revisar aplicação; publicação npm somente autorizada.
 
 ## Próximas versões
 - 1.0.0 estável: somente após evidências e resolução de bloqueios relevantes.

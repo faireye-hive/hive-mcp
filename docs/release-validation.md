@@ -16,3 +16,5 @@ Run 47410425347 on commit 989523fbddb8d288c355beac871137bf67269b55: Node 22/24, 
 
 ## RC.2
 Expanded representative live checks and explicit HAFSQL PostgreSQL check: verified TLS, read-only transaction, public schema discovery, one account row. The public role password is documented by the provider and used only in explicit live CI. System CA bundle is preferred when present; no downgrade if verification fails. Image scanning and remaining application review are still release gates.
+
+RC.2 run 47411668772: 41/41 representative RPC/REST checks, 127 offline tests, 5 smoke, Docker/Compose/pack and zero npm audit findings. SQL test reported `server does not support SSL, but SSL was required` before any SQL query; no downgrade. Public endpoint is not usable under mandatory TLS. Image-audit is separate and explicit (manual or [scan]), uses a SHA-pinned signed-release Trivy action and fixed scanner version; includes OS and library findings, blocks HIGH/CRITICAL including unfixed findings. No scan success claimed until observed.
