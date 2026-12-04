@@ -23,12 +23,16 @@ test('authenticated stateless HTTP, isolation and rejection paths',{timeout:3000
  const body=JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list',params:{}});
  const post=(h=headers,b=body)=>fetch(url+'/mcp',{method:'POST',headers:h,body:b});
  const clients=[];
+ const rawPost=(h,b=body)=>new Promise((resolve,reject)=>{
+  const req=require('node:http').request({hostname:'127.0.0.1',port,path:'/mcp',method:'POST',headers:{...h,'content-length':Buffer.byteLength(b)}},res=>{res.resume();res.on('end',()=>resolve(res.statusCode));});
+  req.on('error',reject);req.end(b);
+ });
  try{
   assert.equal((await fetch(url+'/healthz')).status,200);
   assert.equal((await post({})).status,401);
   assert.equal((await post({...headers,authorization:'Bearer '+randomBytes(32).toString('hex')})).status,401);
-  assert.equal((await post({...headers,host:'evil.example'})).status,403);
-  assert.equal((await post({...headers,origin:'https://evil.example'})).status,403);
+  assert.equal(await rawPost({...headers,host:'evil.example'}),403);
+  assert.equal(await rawPost({...headers,origin:'https://evil.example'}),403);
   assert.equal((await fetch(url+'/mcp',{headers})).status,405);
   assert.equal((await post({...headers,'mcp-session-id':'fake'})).status,400);
   assert.equal((await post(headers,'{')).status,400);
