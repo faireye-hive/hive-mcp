@@ -139,7 +139,8 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Rejeitar cabeçalhos HTTP duplicados, prazo de leitura do corpo e envelope RPC inconsistente; regressões.
 - [x] Separar SQL live opcional do teste RPC/REST; manter verify-full obrigatório e falha explícita no job SQL.
 - [x] CHANGELOG e documentação de distribuição; npm permanece privado.
-- [ ] Confirmar CI rc.3 e scan de imagem; não declarar estabilidade sem evidência.
+- [x] CI funcional rc.3 47417897543: 128 offline, 5 smoke, Docker/Compose, pack, audit npm 0; Trivy reduziu 42 a 2 altos libssl3t64.
+- [ ] Confirmar scan após overlay de pacote Debian corrigido e base por digest; não declarar estabilidade sem evidência.
 - [ ] Revisar digest imutável da base e segurança de aplicação; carteira e SQL continuam experimentais/pendentes.
 
 ## Próximas versões

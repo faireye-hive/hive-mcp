@@ -77,7 +77,7 @@ Branch de entrega: main.
 - Revisão focal: duplicidade de cabeçalhos sensíveis HTTP, prazo de 10s para corpo, fechamento de conexão em erros, rejeição de envelopes RPC com ID/versão incompatíveis ou result+error. Testes de regressão.
 - SQL experimental local permanece fail-closed; [sql-live] ou dispatch explícito separado de [live]. Provedor público sem TLS conforme rc.2; nenhum downgrade.
 - 76 ferramentas, sem novas dependências npm, CHANGELOG, package private. Sem publicação registry, deploy ou transações.
-- CI e Trivy da rc.3 pendentes.
+- Run 47417897543: Node 22/24, 128 offline, 5 smoke, Docker/Compose, pack e npm audit 0 aprovados. Trivy: 2 altos (libssl3t64 CVE-2026-107494 e CVE-2026-124709), 0 críticos, npm global removido. Base fixada pelo digest observado; overlay de pacote Debian real libssl3t64 >= 3.5.10-1~deb13u1, extraído de repositório apt autenticado com metadata correspondente. Nova validação pendente; nenhuma exclusão do scanner.
 
 ## Próxima ação
 Verificar CI e Trivy rc.3; decidir escopo estável com SQL opcional indisponível enquanto provedor não oferecer TLS. Validar ferramentas restantes e revisar segurança de aplicação. Manter assinatura externa pendente e npm privado. Manter CI bloqueante e documentar limitações. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.

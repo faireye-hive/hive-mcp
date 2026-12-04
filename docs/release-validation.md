@@ -21,3 +21,5 @@ RC.2 run 47411668772: 41/41 representative RPC/REST checks, 127 offline tests, 5
 
 ## RC.3
 RC.2 image scan 47411999763: 23 OS findings (22 high/1 critical), 19 high globally installed npm/tar findings. RC.3 switches to distroless runtime; scan remains blocking without ignored unfixed issues. SQL is experimental local-only and isolated from RPC/REST live release check; explicit [sql-live] or manual workflow triggers it, and it still fails if verified TLS is unavailable. No npm publication, wallet integration or full external security audit.
+
+RC.3 first scan 47417897543: 2 remaining high-severity libssl3t64 findings (CVE-2026-107494 and CVE-2026-124709), zero critical. The pinned runtime is supplemented with the actual Debian package payload and its control metadata from authenticated apt repositories; build requires the fixed version or newer. Rescan required, no finding exclusions. This is a temporary overlay until a verified upstream base incorporates the fix.
