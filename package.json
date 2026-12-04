@@ -67,7 +67,9 @@
     "scripts/audit-dependencies.cjs",
     "docs",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "scripts/live-check.cjs",
+    "scripts/check-package.cjs"
   ],
   "bin": {
     "hive-mcp": "dist/index.js"

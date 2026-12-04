@@ -67,7 +67,7 @@ jobs:
           docker compose up --build -d
           for i in {1..30}; do curl -fsS http://127.0.0.1:3000/healthz && break; sleep 1; done
           curl -fsS http://127.0.0.1:3000/healthz
-          curl -fsS -H "Authorization: Bearer $HIVE_MCP_HTTP_TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_monitor_status","arguments":{}}}' http://127.0.0.1:3000/mcp | grep -q 'enabled'
+          curl -fsS -H "Authorization: Bearer $HIVE_MCP_HTTP_TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_monitor_status","arguments":{}}}' http://127.0.0.1:3000/mcp | jq -e '.result.content[0].text | fromjson | .enabled == true'
           docker compose exec -T hive-mcp test -f /data/monitor/monitor.lock
           docker compose restart hive-mcp
           for i in {1..30}; do curl -fsS http://127.0.0.1:3000/healthz && break; sleep 1; done

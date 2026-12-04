@@ -61,7 +61,7 @@ Branch de entrega: main.
 - 76 ferramentas preservadas; sem dependências novas. Correção de liberação de slot HTTP somente após retorno do handler; paginação com primeira linha grande não anuncia cursor que não avança.
 - scripts/live-check.cjs: consultas públicas somente leitura, resultados resumidos e falhas explícitas; sem chaves, SQL, transações ou watchers. Suite representativa, não cobertura de todas as APIs.
 - scripts/check-package.cjs: npm pack --dry-run e inspeção de arquivos; pacote permanece private, sem publicação npm.
-- CI adiciona verificação de pacote, Compose e job live separado; evidências pendentes.
+- CI adiciona verificação de pacote, Compose e job live separado. Run 47409842401: suite live falhou na validação do cliente SDK (schema de resposta vazio incorreto); não interpretar as 18 falhas como falhas de APIs. Corrigido para schema padrão do SDK; revalidação pendente.
 - Pendentes: validação live, SQL TLS, revisão completa de aplicação e imagem, carteira externa, publicação estável. Não declarar 1.0.0 estável sem evidência.
 
 ## Próxima ação
