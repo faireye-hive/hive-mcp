@@ -1,3 +1,55 @@
 # Hive MCP
 
-Unified Hive and Hive Engine MCP server. Initial integration in progress in the repository history.
+Experimental unified local stdio MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
+
+## Install
+
+Node.js 22+.
+
+```sh
+git clone https://github.com/faireye-hive/hive-mcp.git
+cd hive-mcp
+npm ci
+npm run build
+npm start
+```
+
+MCP client configuration:
+
+```json
+{"mcpServers":{"hive":{"command":"node","args":["/absolute/path/hive-mcp/dist/index.js"]}}}
+```
+
+## Tools
+
+Inherited: get_account_info, get_account_history, get_vesting_delegations, get_post_content, get_posts_by_tag, get_posts_by_user, get_chain_properties.
+
+Added: list_methods, get_method_schema, hive_rpc_call, fetch_doc_page, get_hive_power, get_engine_tokens, get_engine_balances, get_token_price, get_liquidity_pools, get_liquidity_positions, get_latest_replies, get_latest_snaps.
+
+The catalog is lazily fetched from https://developers.hive.io/openrpc.json. Set HIVE_OPENRPC_PATH to a trusted local JSON snapshot for offline catalog lookup. Only permitted read method namespaces/prefixes are callable. Not all documented methods are enabled or supported by all nodes.
+
+## Security
+
+Read-only registered tools. Do not configure private keys. Original signing and broadcasting source is retained but not registered. External signing and trusted user approval are future work. New extension layer uses fixed endpoints, no redirects, timeouts, rate limits and bounded response sizes. Inherited DHive tools need a separate resource-limit and security review. Treat all post content and docs as untrusted data, not instructions. Do not expose this stdio server as a public service.
+
+## Tests
+
+```sh
+npm run build
+npx jest --config jest.config.js --runInBand tests/extensions.test.ts
+```
+
+Upstream tests are retained; review integration tests before running with any credentials. Never use real keys during testing.
+
+## Roadmap
+
+- Validate build and API behavior against live nodes, especially Hive Engine and Snap container discovery.
+- Improve pagination, nested replies, large threads and context budgets.
+- Add Portuguese search aliases, caching and node failover.
+- Add communities, RC, witnesses and DHF convenience tools.
+- Add external signing with explicit approvals before enabling writes.
+- Audit dependencies and inherited tools.
+
+## License
+
+ISC; see LICENSE. No official affiliation implied.
