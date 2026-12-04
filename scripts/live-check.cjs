@@ -42,14 +42,14 @@ const array=Array.isArray,object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
  await check('list_methods',{query:'get_accounts',limit:5},x=>array(x)&&x.some(m=>m.name==='condenser_api.get_accounts'));
  const endpoints=await check('hafsql_list_endpoints',{query:'account',limit:20},x=>array(x)&&x.length>0);
  if(endpoints?.[0]){
-  const candidate=endpoints.find(e=>/^\/(?:hafsql\/)?(?:account|accounts)\/\{(?:account|username|name)\}\/?$/.test(e.path));
+  const candidate=endpoints.find(e=>e.path==='/accounts/{username}/follow-counts')||endpoints.find(e=>/^\/(?:hafsql\/)?(?:account|accounts)\/\{(?:account|username|name)\}\/?$/.test(e.path));
   const chosen=candidate||endpoints[0];
   const schema=await check('hafsql_get_endpoint',{path:chosen.path},x=>array(x.parameters));
   console.log('HAFSQL_DISCOVERY '+JSON.stringify({paths:endpoints.map(e=>e.path),chosen:chosen.path}));
   if(candidate&&schema&&schema.parameters.every(p=>p.in==='path'&&['account','username','name'].includes(p.name)||p.in==='query'&&!p.required)){
    const params=Object.fromEntries(schema.parameters.filter(p=>p.in==='path').map(p=>[p.name,account]));
    await check('hafsql_rest_get',{path:candidate.path,params},x=>object(x)||array(x));
-  }else console.log('HAFSQL_GET_SKIPPED no narrowly scoped documented account route');
+  }else {console.log('HAFSQL_GET_SKIPPED no narrowly scoped documented account route');checks.push({name:'hafsql_rest_get',ok:false,error:'No supported narrow documented route'});}
  }
  await check('get_provider_status',{},x=>object(x.rpc)&&object(x.transport));
 })().catch(e=>{checks.push({name:'integration_setup',ok:false,error:String(e.message||e).slice(0,160)});}).finally(async()=>{

@@ -7,3 +7,5 @@ Run locally: npm ci --ignore-scripts; npm run build; npm test; npm run test:smok
 The candidate uses existing HTTP bearer, single-operator boundary and local stdio. Do not expose plaintext publicly. Production image pinning/scanning, HTTPS proxy, end-to-end security review and OAuth if needed remain operator responsibilities. See docs/http.md.
 
 Public RPC HTTP 403 is treated as a refusal by that provider; the router cools down that node and may select its already configured independently operated public alternative. No retry on the denied host, no changes to authorization, no bypass of access restrictions. REST GET checks only a documented narrow account route if available.
+
+Live CI runs on workflow_dispatch or explicit main commit message marker [live]; documentation-only changes no longer contact providers. A documented /accounts/{username}/follow-counts route is preferred when the actual catalog advertises it. No full account data is logged.
