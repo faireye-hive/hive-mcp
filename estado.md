@@ -1,14 +1,14 @@
 # Estado do projeto
 
 Atualizado: 2026-12-04
-Versão: 1.0.0-rc.1 (candidata, validação pendente).
+Versão: 1.0.0-rc.1 (candidata publicada na main; CI e validação representativa live aprovadas).
 Branch de entrega: main.
 
 ## Evidências anteriores
 - 0.2.0, 0.3.0, 0.4.0: CI aprovado nos runs 47388751616, 47390195447 e 47391812850.
 - 0.5.0: falha inicial de mock corrigida; run 47394455528 aprovado.
 - 0.6.0: run 47394924728 aprovado em Node 22 e 24; 87 testes offline. npm ci reportou 26 vulnerabilidades (5 baixas, 5 moderadas, 13 altas, 3 críticas). Runtime ainda não triado.
-- Nenhuma validação live confirmada.
+- As versões anteriores à candidata não tinham validação live confirmada; ver entrega 1.0.0-rc.1.
 
 ## Entrega 0.7.0
 - 66 ferramentas registradas: 61 anteriores, status get_write_policy e 4 preparadores de rascunhos; 2 prompts. Rascunhos desativados por padrão; sem escrita na blockchain.
@@ -62,7 +62,8 @@ Branch de entrega: main.
 - scripts/live-check.cjs: consultas públicas somente leitura, resultados resumidos e falhas explícitas; sem chaves, SQL, transações ou watchers. Suite representativa, não cobertura de todas as APIs.
 - scripts/check-package.cjs: npm pack --dry-run e inspeção de arquivos; pacote permanece private, sem publicação npm.
 - CI adiciona verificação de pacote, Compose e job live separado. Run 47409842401: suite live falhou na validação do cliente SDK (schema de resposta vazio incorreto); não interpretar as 18 falhas como falhas de APIs. Corrigido para schema padrão do SDK. Run 47409996694: 15/20 verificações live aprovadas (Hive social/contas/Snaps, OpenRPC, catálogo HAFSQL e parte Engine); cinco consultas Hive Engine retornaram HTTP 403. O roteador tratava 403 como terminal; ajustado para respeitar recusa do node e selecionar alternativa pública independente previamente configurada, sem repetir no node recusado. Revalidação 47410229267: 20/20 verificações aprovadas; catálogo HAFSQL descobriu /accounts/{username}/follow-counts, mas GET foi pulado pelo filtro anterior. Ajustada verificação para este caminho somente se publicado pelo catálogo. SQL TLS ainda pendente.
-- Pendentes: validação live, SQL TLS, revisão completa de aplicação e imagem, carteira externa, publicação estável. Não declarar 1.0.0 estável sem evidência.
+- Run final 47410425347 (commit 989523fbddb8d288c355beac871137bf67269b55): seis jobs aprovados; Node 22/24, 126 testes offline, 5 smoke, npm pack dry-run, Docker e Compose com monitor/volume e restart, auditoria runtime/total 0, 21/21 consultas representativas live (Hive, Hive Engine, OpenRPC, HAFSQL REST incluindo GET de follow-counts e status local). Live CI somente manual ou commit [live].
+- Pendentes: SQL TLS, cobertura live das demais ferramentas, revisão completa de aplicação e imagem, carteira externa, publicação estável. Não declarar 1.0.0 estável sem evidência.
 
 ## Próxima ação
-Conferir CI e live da candidata; corrigir falhas e registrar evidências. Revisar segurança e promover 1.0.0 somente após validação suficiente. Manter CI bloqueante e documentar limitações. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.
+Validar SQL TLS e demais ferramentas de leitura; revisar segurança de aplicação/imagem e decidir escopo da versão estável. Manter assinatura externa pendente e npm privado. Manter CI bloqueante e documentar limitações. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.
