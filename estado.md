@@ -1,7 +1,7 @@
 # Estado do projeto
 
 Atualizado: 2026-12-04
-Versão: 0.9.0 experimental (código publicado; validação pendente).
+Versão: 0.9.0 experimental (código publicado e CI aprovada).
 Branch de entrega: main.
 
 ## Evidências anteriores
@@ -53,8 +53,8 @@ Branch de entrega: main.
 - src/http/config.ts, server.ts, src/server.ts: token obrigatório via env/arquivo, comparação de hash constante, Host explícito, rejeição de Origin, bind loopback padrão, limites de corpo/cabeçalho/conexões/requisições. /healthz liveness sem dados sensíveis.
 - HTTP é single-tenant; rascunhos e PostgreSQL desabilitados, acesso de leitura e monitor compartilhado opcional. Sem OAuth, SSE GET, sessões, push ou assinatura. TLS externo exigido para acesso não local; nenhum deploy efetuado.
 - Dockerfile multi-stage Node 24, usuário node; Compose loopback, volume privado, root read-only, capabilities removidas. Base por tag, scan de imagem pendente.
-- Commit de transporte a5f022136f89445bb26059a1ef1e6e7fdb8f9cb7. Smoke HTTP, CI container e docs adicionados nesta entrega; resultado CI final ainda não confirmado. Run intermediário 47405116699 falhou na compilação por tipos Node de headersTimeout e callback de timeout; corrigidos via propriedades do servidor e listener tipado. Run 47405446161 compilou e passou testes offline, mas o smoke Host via fetch no Node 24 enviou o Host padrão; teste alterado para node:http com cabeçalhos explícitos. Revalidação pendente.
+- Commit de transporte a5f022136f89445bb26059a1ef1e6e7fdb8f9cb7. Smoke HTTP, CI container e docs adicionados nesta entrega; resultado CI final ainda não confirmado. Run intermediário 47405116699 falhou na compilação por tipos Node de headersTimeout e callback de timeout; corrigidos via propriedades do servidor e listener tipado. Run 47405446161 compilou e passou testes offline, mas o smoke Host via fetch no Node 24 enviou o Host padrão; teste alterado para node:http com cabeçalhos explícitos. Revalidação concluída: run 47405574673 no commit a544baf348ecb1ea82cf70aacc83427b6cb0f78a, jobs Node 22/24, 124 testes offline, 5 smoke, build Docker e teste do container não root/autenticado aprovados; auditoria runtime e total 0 vulnerabilidades conhecidas. Docker Compose não executado separadamente.
 - Limites não substituem proteção proxy contra tráfego anônimo. Nenhuma chave real, transação, watcher live ou serviço público iniciado. Validação real dos provedores pendente.
 
 ## Próxima ação
-Confirmar CI 0.9.0 incluindo Docker e auditoria, corrigir falhas; validar provedores reais, revisar segurança de aplicação e documentar limitações antes da 1.0.0. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.
+Validar provedores reais e Compose; revisar segurança de aplicação, compatibilidade MCP e imagem Docker antes da 1.0.0. Manter CI bloqueante e documentar limitações. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.
