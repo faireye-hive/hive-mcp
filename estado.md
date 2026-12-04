@@ -1,7 +1,7 @@
 # Estado do projeto
 
 Atualizado: 2026-12-04
-Versão: 0.8.0 experimental (implementação publicada; CI pendente).
+Versão: 0.8.0 experimental (implementação publicada e CI aprovada).
 Branch de entrega: main.
 
 ## Evidências anteriores
@@ -44,8 +44,8 @@ Branch de entrega: main.
 - HIVE_MCP_MONITOR=1 opt-in; HIVE_MCP_MONITOR_DIR opcional. Até 20 watchers, 200 eventos retidos, 4 MB estado, intervalo 60–86400s, tick 5s sequencial, backoff. Reuso RPC limitado/cache. Remoção preserva eventos anteriores.
 - get_watch_events usa cursor nextSeq, informa descarte e lacuna por retenção; possível lacuna de fonte quando janela cheia sem sobreposição. Sem promessa de completude ou entrega exatamente uma vez.
 - Commits de implementação: 2bd1472daf62fc19c47b99152ba0c3cf2ae954f5 e e4f0b0cfabbb4bc71660d13f5715953287258df5.
-- Testes offline e smoke atualizados; CI da 0.8.0 ainda não confirmada.
+- Run intermediário 47398730463 falhou no teste de catálogo (contagem antiga); atualizado na entrega final. Run 47399071977 do commit 41eff078da436fb199df5fe77ef70fa001f33ea0: jobs Node 22 e 24 e auditoria concluídos com sucesso; 124 testes offline em 10 suítes, smoke MCP aprovado, npm audit runtime e total 0 vulnerabilidades conhecidas no momento da execução.
 - Sem daemon independente, push, webhooks, histórico completo, confirmação irreversível ou carteira. Só monitora com processo MCP ativo. Nenhum watcher real criado nesta sessão. API real não validada. Lock de crash exige revisão manual antes de remover. Não armazena memos nem corpos completos; texto remoto não é instrução.
 
 ## Próxima ação
-Conferir CI 0.8.0, corrigir falhas e validar provedores em leitura real. Próximo estágio: 0.9.0 transporte HTTP autenticado, Docker e documentação, somente após revisão de segurança. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.
+Validar provedores em leitura real; manter auditoria e conferir CI dos commits seguintes. Próximo estágio: 0.9.0 transporte HTTP autenticado, Docker e documentação, somente após revisão de segurança. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.

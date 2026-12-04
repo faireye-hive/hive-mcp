@@ -98,7 +98,8 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Baseline inicial, deduplicação limitada, backoff, execução sequencial e limites.
 - [x] Ferramentas de gestão e leitura paginada de eventos; catálogo bilíngue e opt-in.
 - [x] Testes offline e smoke, documentação e versão.
-- [ ] Confirmar CI 0.8.0, auditoria e validar APIs reais.
+- [x] Confirmar CI 0.8.0: run 47399071977; Node 22 e 24, build, 124 testes offline, smoke e auditoria bloqueante aprovados; runtime e total 0 vulnerabilidades conhecidas.
+- [ ] Validar APIs reais.
 - [ ] Melhorar detecção de lacunas, cursores upstream, finality e backfill.
 - [ ] Serviço independente, push/webhooks ou integração cliente: etapa futura, sem escrita automática.
 
