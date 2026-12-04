@@ -12,7 +12,7 @@ function safePath(path:string){return /^\/[A-Za-z0-9_{}\-/]+$/.test(path)&&!path
 function parameters(spec:Spec,path:string){
  const item=spec.paths[path];if(!item?.get||!safePath(path))throw Error('Unknown or non-GET HAFSQL endpoint');
  const merged=new Map<string,Param>();
- for(const p of [...(item.parameters||[]),...(item.get.parameters||[])]){if(!p.name||!['path','query'].includes(p.in))continue;merged.set(p.in+':'+p.name,p);}
+ for(const p of [...(item.parameters||[]),...(item.get.parameters||[])]){if(!p.name||!['path','query'].includes(p.in))throw Error('Unsupported or unresolved OpenAPI parameter');merged.set(p.in+':'+p.name,p);}
  return [...merged.values()];
 }
 export function listHafEndpoints(spec:Spec,query:string,limit:number){
@@ -32,7 +32,7 @@ export function hafUrl(spec:Spec,path:string,args:Record<string,string|number|bo
   if(p.in==='path'){if(!/^[A-Za-z0-9_@.-]+$/.test(String(v))||['.','..'].includes(String(v)))throw Error('Unsafe path value');resolved=resolved.replace('{'+p.name+'}',encodeURIComponent(String(v)));}
   else query.set(p.name,String(v));
  }
- if(!safePath(resolved)||resolved.includes('{')||resolved.includes('}'))throw Error('Unresolved or unsafe path');
+ if(!/^\/[A-Za-z0-9_@.%\-/]+$/.test(resolved)||resolved.includes('//')||resolved.includes('..')||resolved.includes('{')||resolved.includes('}'))throw Error('Unresolved or unsafe path');
  const suffix=query.toString();
  // Some published descriptions include the /hafsql prefix in paths.
  const url=BASE+(resolved.startsWith('/hafsql/')?resolved.slice(7):resolved)+(suffix?'?'+suffix:'');

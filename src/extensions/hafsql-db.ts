@@ -22,10 +22,11 @@ export async function runHafSql(sql:string,vars:Record<string,string>={}):Promis
  // Permit an operator-provided trusted PostgreSQL CA file.
  const child=spawn('psql',args,{env:{...env,...(process.env.HAFSQL_SSLROOTCERT?{PGSSLROOTCERT:process.env.HAFSQL_SSLROOTCERT}:{})},stdio:['pipe','pipe','pipe']});
  return new Promise((resolve,reject)=>{
-  let output='',error='',size=0;let stopped=false;
+  let output='',error='',size=0;
+  child.stdout.setEncoding('utf8');let stopped=false;
   const timer=setTimeout(()=>{stopped=true;child.kill('SIGKILL');reject(Error('HAFSQL query timed out'));},15000);
   child.on('error',e=>{clearTimeout(timer);reject(e);});
-  child.stdout.on('data',(b:Buffer)=>{size+=b.length;if(size>1000000){stopped=true;child.kill('SIGKILL');reject(Error('SQL response too large'));}else output+=b.toString();});
+  child.stdout.on('data',(b:string)=>{size+=Buffer.byteLength(b);if(size>1000000){stopped=true;child.kill('SIGKILL');reject(Error('SQL response too large'));}else output+=b;});
   child.stderr.on('data',(b:Buffer)=>{if(error.length<1000)error+=b.toString().slice(0,1000);});
   child.stdin.on('error',()=>{});
   child.on('close',code=>{clearTimeout(timer);if(stopped)return;if(code!==0){reject(Error('HAFSQL query failed: '+error.slice(0,1000)));return;}try{const result=JSON.parse(output.trim());if(!Array.isArray(result))throw Error('Unexpected SQL response');resolve(result);}catch(e){reject(e);}});

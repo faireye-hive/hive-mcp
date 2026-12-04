@@ -8,6 +8,8 @@ export function registerAccountTools(server:McpServer){
  if(!Array.isArray(accounts)||!accounts.length)throw Error('Account not found');
  return {account,...calculateHivePower(accounts[0],props)};
  }));
+ server.tool('get_hive_balances','Current HIVE/HBD, savings, pending rewards and power-down fields.',{account:username},({account})=>safe(async()=>{const rows=await rpc(NODE,'condenser_api.get_accounts',[[account]]);if(!Array.isArray(rows)||!rows.length)throw Error('Account not found');const a=rows[0];return {account,hive:a.balance,hbd:a.hbd_balance,savingsHive:a.savings_balance,savingsHbd:a.savings_hbd_balance,rewardHive:a.reward_hive_balance,rewardHbd:a.reward_hbd_balance,rewardVests:a.reward_vesting_balance,vestingShares:a.vesting_shares,vestingWithdrawRate:a.vesting_withdraw_rate,nextVestingWithdrawal:a.next_vesting_withdrawal,toWithdraw:a.to_withdraw,withdrawn:a.withdrawn};}));
+ server.tool('get_hive_rc','Resource credits for a Hive account.',{account:username},({account})=>safe(()=>rpc(NODE,'rc_api.find_rc_accounts',{accounts:[account]})));
 }
 export interface VestingAccount {vesting_shares:string;received_vesting_shares:string;delegated_vesting_shares:string}
 export interface VestingProperties {total_vesting_fund_hive:string;total_vesting_shares:string}

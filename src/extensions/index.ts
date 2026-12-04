@@ -3,10 +3,12 @@ import { registerOpenRpcTools } from './openrpc';
 import { registerEngineTools } from './engine';
 import { registerSocialTools } from './social';
 import { registerAccountTools } from './accounts';
+import { registerHafsqlTools } from './hafsql';
 export { compactReplies } from './social';
 export function registerExtensions(server:McpServer){
  registerOpenRpcTools(server);
  registerEngineTools(server);
  registerSocialTools(server);
  registerAccountTools(server);
+ registerHafsqlTools(server);
 }
