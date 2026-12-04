@@ -1,0 +1,38 @@
+name: Validate security candidate and regenerate lock
+on:
+  push:
+    branches: [security/0.7.1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regenerate:
+    if: github.ref == 'refs/heads/security/0.7.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Regenerate lockfile using npm
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-fund --no-audit
+          npm audit fix --package-lock-only --ignore-scripts --no-fund || true
+          git diff --stat
+      - name: Commit only regenerated lockfile to candidate branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package-lock.json
+          git diff --cached --quiet || git commit -m 'Regenerate security candidate lockfile with npm'
+          git push origin HEAD:refs/heads/security/0.7.1
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm test
+      - run: npm run test:smoke
+      - name: Runtime and total audit
+        if: always()
+        run: npm run audit:deps
