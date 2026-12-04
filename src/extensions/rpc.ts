@@ -32,7 +32,9 @@ export function isReadMethod(name:string){
 }
 async function rpcOnce(url:string,method:string,params:unknown){
  let raw:any;
- try{raw=JSON.parse(await request(url,{jsonrpc:'2.0',id:1,method,params}));}catch(e){if(e instanceof SyntaxError)throw new RpcFailure('Invalid JSON-RPC response','retry');throw e;}
+ try{raw=JSON.parse(await request(url,{jsonrpc:'2.0',id:1,method,params}));}catch(e){if(e instanceof SyntaxError)throw new RpcFailure('Invalid JSON-RPC response','retry');
+  // A public, unauthenticated RPC provider can refuse a request. Do not retry that host or alter credentials; allow the router to choose an independently operated configured public alternative.
+  if(e instanceof RpcFailure&&e.message==='HTTP 403')throw new RpcFailure('HTTP 403 (provider refused request)','retry');throw e;}
  if(!raw||typeof raw!=='object')throw new RpcFailure('Invalid RPC response','retry');
  if(raw.error){const code=raw.error.code;const message=JSON.stringify(raw.error).slice(0,1000);throw new RpcFailure(message,code===-32601?'unsupported':code===-32603?'retry':'terminal');}
  if(!Object.prototype.hasOwnProperty.call(raw,'result'))throw new RpcFailure('Missing RPC result','retry');return raw.result;

@@ -119,7 +119,7 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Revisar contagem de concorrência HTTP e paginação bloqueada por orçamento.
 - [x] Suite live somente leitura, testes de regressão, manifest de pacote npm e CI Compose.
 - [x] Preservar 76 ferramentas, stdio/HTTP e política de não assinatura.
-- [ ] Confirmar CI candidata e resultados live; corrigido schema de resposta do cliente no teste live (run 47409842401).
+- [ ] Confirmar CI candidata e resultados live; corrigido schema de resposta (run 47409842401). Run 47409996694: 15/20 live, 5 HTTP 403 Hive Engine; ajustado failover para alternativa pública independente.
 - [ ] Validar REST GET real HAFSQL, SQL com TLS e cobertura restante das APIs.
 - [ ] Revisar segurança ponta a ponta e scan de imagem; publicação npm somente mediante autorização.
 

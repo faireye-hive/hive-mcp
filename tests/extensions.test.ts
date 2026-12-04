@@ -44,3 +44,8 @@ describe('mocked HTTP transport',()=>{
   await expect(rpc('https://api.hive.blog/','condenser_api.get_nonexistent_test_method',[])).rejects.toThrow('Method not found');
  });
 });
+
+test('public RPC refusal uses configured alternate without retrying denied endpoint',async()=>{
+ const spy=jest.spyOn(globalThis,'fetch').mockResolvedValueOnce(new Response('',{status:403})).mockImplementation(async()=>new Response(JSON.stringify({jsonrpc:'2.0',id:1,result:[{symbol:'BEE'}]})));
+ try{const result=await rpc('https://api.hive-engine.com/rpc/contracts','find',{contract:'tokens',table:'tokens',query:{symbol:'BEE'},limit:1});expect(result).toEqual([{symbol:'BEE'}]);expect(spy.mock.calls.map(c=>c[0])).toEqual(['https://api.hive-engine.com/rpc/contracts','https://api.primersion.com/contracts']);}finally{spy.mockRestore();}
+});
