@@ -13,3 +13,6 @@ Live CI runs on workflow_dispatch or explicit main commit message marker [live];
 ## Observed candidate evidence
 
 Run 47410425347 on commit 989523fbddb8d288c355beac871137bf67269b55: Node 22/24, 126 offline tests, 5 smoke tests, Docker, Compose, pack manifest, runtime/full audit zero findings and 21/21 representative live checks passed. No npm publication or public deployment. SQL TLS and exhaustive provider testing remain pending; candidate not yet stable.
+
+## RC.2
+Expanded representative live checks and explicit HAFSQL PostgreSQL check: verified TLS, read-only transaction, public schema discovery, one account row. The public role password is documented by the provider and used only in explicit live CI. System CA bundle is preferred when present; no downgrade if verification fails. Image scanning and remaining application review are still release gates.

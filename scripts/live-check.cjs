@@ -51,6 +51,29 @@ const array=Array.isArray,object=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
    await check('hafsql_rest_get',{path:candidate.path,params},x=>object(x)||array(x));
   }else {console.log('HAFSQL_GET_SKIPPED no narrowly scoped documented account route');checks.push({name:'hafsql_rest_get',ok:false,error:'No supported narrow documented route'});}
  }
+ await check('get_account_info',{username:account},x=>x.name===account);
+ await check('get_vesting_delegations',{username:account,limit:2},x=>array(x.delegations));
+ await check('get_chain_properties',{},x=>object(x.dynamic_properties)&&object(x.chain_properties));
+ await check('get_hive_following',{account,limit:2},array);
+ await check('get_hive_subscriptions',{account},array);
+ await check('get_hive_notifications',{account,limit:2},x=>array(x.notifications));
+ await check('get_latest_snaps',{limit:2},x=>array(x.replies));
+ if(posts?.[0]){
+  const {author,permlink}=posts[0];
+  await check('get_post_content',{author,permlink},x=>x.author===author);
+ }
+ await check('get_liquidity_positions',{account:'hive-engine',limit:2},array);
+ await check('engine_get_contract',{name:'tokens'},x=>array(x.tables)&&x.tables.includes('balances'));
+ await check('engine_find_one',{contract:'tokens',table:'tokens',query:{symbol:'BEE'},project:{symbol:1}},x=>x?.symbol==='BEE');
+ await check('get_engine_order_book',{symbol:'BEE',side:'buy',limit:2},x=>array(x.rows));
+ await check('get_engine_trades',{symbol:'BEE',limit:2},x=>array(x.rows));
+ await check('get_engine_delegations',{account:'hive-engine',limit:2},x=>array(x.rows));
+ await check('get_engine_pending_unstakes',{account:'hive-engine',limit:2},x=>array(x.rows));
+ await check('get_engine_pending_undelegations',{account:'hive-engine',limit:2},x=>array(x.rows));
+ const nfts=await check('get_engine_nft_collections',{limit:1},x=>array(x.rows));
+ if(nfts?.rows[0]?.symbol)await check('get_engine_nft_instances',{symbol:nfts.rows[0].symbol,limit:1},x=>array(x.rows));
+ await check('get_method_schema',{method:'condenser_api.get_accounts'},x=>x.name==='condenser_api.get_accounts');
+ await check('hive_rpc_call',{method:'condenser_api.get_accounts',params:[[account]]},x=>array(x)&&x[0]?.name===account);
  await check('get_provider_status',{},x=>object(x.rpc)&&object(x.transport));
 })().catch(e=>{checks.push({name:'integration_setup',ok:false,error:String(e.message||e).slice(0,160)});}).finally(async()=>{
  await client.close().catch(()=>{});

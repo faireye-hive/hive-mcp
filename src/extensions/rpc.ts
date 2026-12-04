@@ -11,12 +11,12 @@ let active=0;
 export function transportStatus(){return {active,requestsLastMinute:stamps.filter(t=>Date.now()-t<60000).length,maxConcurrent:4,maxPerMinute:60};}
 export async function request(url:string,payload?:unknown,max=2000000):Promise<string>{
  const now=Date.now();stamps=stamps.filter(t=>now-t<60000);if(stamps.length>=60)throw new RpcFailure('Rate limit exceeded','terminal');if(active>=4)throw new RpcFailure('HTTP concurrency limit exceeded','terminal');
- const body=payload===undefined?undefined:JSON.stringify(payload);if(body&&body.length>64000)throw new RpcFailure('Request too large','terminal');
+ const body=payload===undefined?undefined:JSON.stringify(payload);if(body&&Buffer.byteLength(body)>64000)throw new RpcFailure('Request too large','terminal');
  active++;stamps.push(now);
  try{
  let res:globalThis.Response;
  try{res=await fetch(url,{method:body?'POST':'GET',body,headers:body?{'content-type':'application/json'}:undefined,redirect:'error',signal:AbortSignal.timeout(7000)});}catch(e){throw new RpcFailure('Network failure: '+(e instanceof Error?e.message:'request failed'),'retry');}
- if(!res.ok||!res.body)throw new RpcFailure('HTTP '+res.status,res.status===429||res.status>=500||res.status===408?'retry':'terminal');
+ if(!res.ok||!res.body){await res.body?.cancel().catch(()=>{});throw new RpcFailure('HTTP '+res.status,res.status===429||res.status>=500||res.status===408?'retry':'terminal');}
  const reader=res.body.getReader(),decoder=new TextDecoder();let size=0,text='';
  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max)throw new RpcFailure('Response too large','terminal');text+=decoder.decode(value,{stream:true});}return text+decoder.decode();}
  catch(e){if(e instanceof RpcFailure)throw e;throw new RpcFailure('Response stream failed','retry');}

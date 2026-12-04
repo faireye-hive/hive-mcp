@@ -124,6 +124,13 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [ ] Validar SQL com TLS e cobertura restante das APIs.
 - [ ] Revisar segurança ponta a ponta e scan de imagem; publicação npm somente mediante autorização.
 
+## 1.0.0-rc.2 — Validação ampliada e segurança
+- [x] Conferir CI final rc.1: 47410620648 aprovada.
+- [x] Reforçar TLS PostgreSQL, CA do sistema, isolamento libpq e descarte de resposta RPC recusada.
+- [x] Adicionar verificação SQL pública somente leitura e ampliar testes de Hive/Engine.
+- [ ] Confirmar CI, SQL e testes live; registrar bloqueios.
+- [ ] Scan da imagem e revisão de aplicação; publicação npm somente autorizada.
+
 ## Próximas versões
 - 1.0.0 estável: somente após evidências e resolução de bloqueios relevantes.
 

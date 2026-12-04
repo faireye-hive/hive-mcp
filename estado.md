@@ -1,7 +1,7 @@
 # Estado do projeto
 
 Atualizado: 2026-12-04
-Versão: 1.0.0-rc.1 (candidata publicada na main; CI e validação representativa live aprovadas).
+Versão: 1.0.0-rc.2 (candidata; validação pendente).
 Branch de entrega: main.
 
 ## Evidências anteriores
@@ -64,6 +64,12 @@ Branch de entrega: main.
 - CI adiciona verificação de pacote, Compose e job live separado. Run 47409842401: suite live falhou na validação do cliente SDK (schema de resposta vazio incorreto); não interpretar as 18 falhas como falhas de APIs. Corrigido para schema padrão do SDK. Run 47409996694: 15/20 verificações live aprovadas (Hive social/contas/Snaps, OpenRPC, catálogo HAFSQL e parte Engine); cinco consultas Hive Engine retornaram HTTP 403. O roteador tratava 403 como terminal; ajustado para respeitar recusa do node e selecionar alternativa pública independente previamente configurada, sem repetir no node recusado. Revalidação 47410229267: 20/20 verificações aprovadas; catálogo HAFSQL descobriu /accounts/{username}/follow-counts, mas GET foi pulado pelo filtro anterior. Ajustada verificação para este caminho somente se publicado pelo catálogo. SQL TLS ainda pendente.
 - Run final 47410425347 (commit 989523fbddb8d288c355beac871137bf67269b55): seis jobs aprovados; Node 22/24, 126 testes offline, 5 smoke, npm pack dry-run, Docker e Compose com monitor/volume e restart, auditoria runtime/total 0, 21/21 consultas representativas live (Hive, Hive Engine, OpenRPC, HAFSQL REST incluindo GET de follow-counts e status local). Live CI somente manual ou commit [live].
 - Pendentes: SQL TLS, cobertura live das demais ferramentas, revisão completa de aplicação e imagem, carteira externa, publicação estável. Não declarar 1.0.0 estável sem evidência.
+
+## Entrega 1.0.0-rc.2
+- CI final rc.1: 47410620648 aprovada.
+- 76 ferramentas preservadas; nenhuma dependência nova. TLS verify-full permanece obrigatório, CA do sistema quando disponível, GSS desativado para exigir TLS; ambiente libpq isolado. Erros SQL redigem senha; respostas RPC HTTP recusadas são canceladas e limite de corpo usa bytes.
+- Novo script test:sql:live verifica TLS e leitura, catálogo, colunas e consulta restrita ao usuário público peak.snaps. CI usa a senha do papel público documentado, não credencial privada. Sem fallback TLS inseguro.
+- Suite live ampliada com consultas sociais, legado e Engine; CI ainda pendente. Scan de imagem e revisão completa pendentes.
 
 ## Próxima ação
 Validar SQL TLS e demais ferramentas de leitura; revisar segurança de aplicação/imagem e decidir escopo da versão estável. Manter assinatura externa pendente e npm privado. Manter CI bloqueante e documentar limitações. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.

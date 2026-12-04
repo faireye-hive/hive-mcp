@@ -1,5 +1,5 @@
 import { hafUrl,listHafEndpoints } from '../src/extensions/hafsql-rest';
-import { buildHafQuery,sqlEnabled } from '../src/extensions/hafsql-db';
+import { buildHafQuery,sqlEnabled,sqlConnectionEnv } from '../src/extensions/hafsql-db';
 import { rankReplies,compactPosts } from '../src/extensions/social';
 import fixture from './fixtures/hafsql-openapi.json';
 const spec=fixture as any;
@@ -22,3 +22,5 @@ describe('social compact results',()=>{
  test('ranks all 500 replies before slicing',()=>{const rows=Array.from({length:500},(_,i)=>({author:'alice',permlink:String(i),net_votes:i,created:String(i)}));expect(rankReplies(rows,'votes').slice(10,20)[0].permlink).toBe('489');expect(rows[0].permlink).toBe('0');});
  test('caps post bodies',()=>expect(compactPosts([{author:'alice',permlink:'a',body:'x'.repeat(2000)}])[0].body.length).toBe(600));
 });
+
+test('SQL enforces verified TLS, read-only and isolated libpq environment',()=>{const env=sqlConnectionEnv({HAFSQL_SQL_PASSWORD:'public-test',HAFSQL_SSLROOTCERT:'/trusted/ca.pem',PGSSLMODE:'disable',PGSERVICE:'untrusted',PGOPTIONS:'-c default_transaction_read_only=off'});expect(env.PGSSLMODE).toBe('verify-full');expect(env.PGSSLROOTCERT).toBe('/trusted/ca.pem');expect(env.PGGSSENCMODE).toBe('disable');expect(env.PGOPTIONS).toContain('default_transaction_read_only=on');expect(env.PGSERVICE).toBeUndefined();});

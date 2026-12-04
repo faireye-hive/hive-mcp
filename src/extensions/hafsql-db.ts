@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import { existsSync } from 'node:fs';
 const identifier=/^[a-zA-Z_][a-zA-Z0-9_]{0,62}$/;
 function ident(s:string){if(!identifier.test(s))throw Error('Invalid SQL identifier');return '"'+s+'"';}
 export type Filter={column:string;op:'eq'|'gte'|'lte';value:string|number|boolean};
@@ -14,15 +15,17 @@ export function buildHafQuery(q:Query){
  return {sql,vars};
 }
 export function sqlEnabled(){return process.env.HAFSQL_SQL_ENABLED==='1'&&!!process.env.HAFSQL_SQL_PASSWORD;}
+export function sqlConnectionEnv(env:NodeJS.ProcessEnv=process.env):NodeJS.ProcessEnv{
+ const ca=env.HAFSQL_SSLROOTCERT||(existsSync('/etc/ssl/certs/ca-certificates.crt')?'/etc/ssl/certs/ca-certificates.crt':undefined);
+ return {PATH:env.PATH||'/usr/bin:/bin',PGPASSWORD:env.HAFSQL_SQL_PASSWORD,PGCONNECT_TIMEOUT:'5',PGSSLMODE:'verify-full',PGGSSENCMODE:'disable',PGOPTIONS:'-c default_transaction_read_only=on -c statement_timeout=8000 -c lock_timeout=2000 -c search_path=pg_catalog',...(ca?{PGSSLROOTCERT:ca}:{})};
+}
 let active=false;let recent:number[]=[];
 async function runHafSql(sql:string,vars:Record<string,string>={}):Promise<unknown[]>{
  if(!sqlEnabled())throw Error('SQL disabled: set HAFSQL_SQL_ENABLED=1 and HAFSQL_SQL_PASSWORD');
  const now=Date.now();recent=recent.filter(t=>now-t<60000);if(active||recent.length>=10)throw Error('SQL busy or rate limited');recent.push(now);active=true;
  const args=['-X','-w','-q','-A','-t','-v','ON_ERROR_STOP=1','-h','hafsql-sql.mahdiyari.info','-p','5432','-U','hafsql_public','-d','haf_block_log'];
  for(const [k,v] of Object.entries(vars))args.push('-v',k+'='+v);
- const env={PATH:process.env.PATH||'/usr/bin:/bin',PGPASSWORD:process.env.HAFSQL_SQL_PASSWORD,PGCONNECT_TIMEOUT:'5',PGSSLMODE:'verify-full',PGOPTIONS:'-c default_transaction_read_only=on -c statement_timeout=8000 -c lock_timeout=2000 -c search_path=pg_catalog'};
- // Permit an operator-provided trusted PostgreSQL CA file.
- const child=spawn('psql',args,{env:{...env,...(process.env.HAFSQL_SSLROOTCERT?{PGSSLROOTCERT:process.env.HAFSQL_SSLROOTCERT}:{})},stdio:['pipe','pipe','pipe']});
+ const child=spawn('psql',args,{env:sqlConnectionEnv(),stdio:['pipe','pipe','pipe']});
  return new Promise<unknown[]>((resolve,reject)=>{
   let output='',error='',size=0;
   child.stdout.setEncoding('utf8');let stopped=false;
@@ -31,7 +34,7 @@ async function runHafSql(sql:string,vars:Record<string,string>={}):Promise<unkno
   child.stdout.on('data',(b:string)=>{size+=Buffer.byteLength(b);if(size>1000000){stopped=true;child.kill('SIGKILL');reject(Error('SQL response too large'));}else output+=b;});
   child.stderr.on('data',(b:Buffer)=>{if(error.length<1000)error+=b.toString().slice(0,1000);});
   child.stdin.on('error',()=>{});
-  child.on('close',code=>{clearTimeout(timer);if(stopped)return;if(code!==0){reject(Error('HAFSQL query failed: '+error.slice(0,1000)));return;}try{const result=JSON.parse(output.trim());if(!Array.isArray(result))throw Error('Unexpected SQL response');resolve(result);}catch(e){reject(e);}});
+  child.on('close',code=>{clearTimeout(timer);if(stopped)return;if(code!==0){reject(Error('HAFSQL query failed: '+error.split(process.env.HAFSQL_SQL_PASSWORD||'\u0000').join('[redacted]').slice(0,1000)));return;}try{const result=JSON.parse(output.trim());if(!Array.isArray(result))throw Error('Unexpected SQL response');resolve(result);}catch(e){reject(e);}});
   child.stdin.end("BEGIN READ ONLY;\nSELECT COALESCE(json_agg(r),'[]'::json) FROM ("+sql+") r;\nROLLBACK;\n");
  }).finally(()=>{active=false;});
 }
