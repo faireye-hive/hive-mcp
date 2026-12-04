@@ -1,35 +1,30 @@
 # Estado do projeto
 
 Atualizado: 2026-12-04
-Versão: 0.5.0 experimental (código publicado; CI nova pendente).
+Versão: 0.6.0 experimental (código publicado; validação pendente).
 Branch: main.
 
 ## Evidências anteriores
-- 0.2.0: GitHub Actions run 47388751616 aprovado em Node 22 e 24.
-- 0.3.0: run 47390195447 aprovado em Node 22 e 24.
-- 0.4.0: run 47391812850 concluído com sucesso. Base 07290d7f524923ccbb7255df61ee1a4f7ca66f01.
+- 0.2.0, 0.3.0 e 0.4.0: CI aprovado nos runs 47388751616, 47390195447 e 47391812850.
+- 0.5.0 run 47393888471: build Node 22 aprovado; 72/73 testes aprovados; Node 24 cancelado. Mock reutilizava Response consumida no failover. Corrigido em 39700ed84110df801535eb6fd5d8238996c78981; confirmação pendente.
+- npm ci da 0.5.0 reportou 26 vulnerabilidades (5 baixas, 5 moderadas, 13 altas, 3 críticas), impacto runtime não triado. Auditar antes de escrita e exposição pública.
 - Nenhuma validação live confirmada.
 
-## Entrega 0.5.0
-- 59 ferramentas MCP de leitura (57 anteriores + get_query_route e get_provider_status), 2 prompts.
-- src/extensions/router.ts: cache RPC em memória (10s, 128 entradas, 4MB serializados), coalescência, failover sequencial até 3 candidatos, cooldown e método não suportado por node.
-- src/extensions/rpc.ts: transporte limitado a 4 HTTP simultâneos, 60 tentativas/minuto, timeout de 7s por tentativa; somente métodos permitidos e endpoints fixos.
-- Hive RPC: api.hive.blog, api.deathwing.me, api.openhive.network. Hive Engine contratos: api.hive-engine.com/rpc/contracts e api.primersion.com/contracts. Blockchain Engine: endpoint único.
-- src/extensions/providers.ts: seleção por categoria de consulta e métricas locais; nenhuma consulta só para descobrir saúde.
-- src/utils/response.ts: orçamento HIVE_MCP_MAX_RESPONSE_CHARS (2000–24000, padrão 24000), compactação e truncamento com registros reais e cursor corrigido.
-- HIVE_MCP_CACHE=0 desativa armazenamento de resultados.
-- Testes offline de cache, concorrência, expiração, failover, segurança e orçamento; smoke MCP para 59 ferramentas.
-- Commits: 8a13595afb6cf64c263f77ff20ba5581b066560c (roteador), f567339e273ff4ad762256e44dcc5bbd0c40876e (registro e testes).
-- CI 47393888471: build Node 22 aprovado, 72/73 testes aprovados; mock de erro RPC reutilizava Response consumida no failover. Node 24 cancelado pela matriz. Corrigido mock para criar nova Response por chamada; revalidação pendente.
-- npm ci reportou 26 vulnerabilidades (5 baixas, 5 moderadas, 13 altas, 3 críticas); impacto em runtime ainda não triado. Não expor serviço publicamente antes de auditoria.
+## Entrega 0.6.0
+- 61 ferramentas de leitura (59 anteriores + search_tools e suggest_tools), 2 prompts.
+- discovery.ts: índice manual de ferramentas, normalização, sinônimos PT/EN, pesos e filtro por provedor/configuração SQL. Ranking heurístico, sem execução ou rede.
+- discovery-tools.ts: cinco recursos/templates MCP; catálogos e descritores com orçamento de resposta.
+- openrpc-schema.ts: busca bilíngue, descritores compactos, validação de tipos simples/obrigatoriedade/estrutura; não valida todo JSON Schema.
+- OpenRPC e HAFSQL atualizam catálogo sob demanda após 5 minutos; busca por sinônimos.
+- Commits de implementação: ba2e6b655ac8e96df6033e4ea51b643dca5a03bd e abd0608a2951c0e1565afb81fdbb361d0a171088.
+- Testes offline e smoke atualizados; CI 0.6.0 ainda não confirmada.
 
 ## Limitações
-- Cache volátil; sem garantia de frescor além do TTL local; sem medição de atraso de bloco. Nodes alternativos documentados, não testados ao vivo.
-- HAFSQL REST/SQL sem substituição automática: requer mapeamento semântico validado. get_query_route é uma recomendação por categoria, não um classificador de texto ou executor.
-- DHive legado, SQL e HTTP têm limites distintos; métricas do roteador não abrangem todas as chamadas. HAFSQL SQL continua opt-in com TLS, não testado.
-- Snaps paginação local, ainda sujeita ao limite upstream; histórico Hive Engine e cotação de swaps pendentes.
-- Limite em caracteres não equivale a tokens. Se uma linha sozinha exceder o limite, reduzir projeção; não há cache persistente.
-- Operações de escrita desativadas, dependências herdadas precisam de auditoria.
+- Não é classificador treinado; scores não são probabilidades; pode errar intenção. Índice precisa acompanhar ferramentas novas. Não extrai parâmetros da frase nem executa ferramentas sugeridas.
+- Referências complexas de OpenAPI/OpenRPC e validação de esquemas completos ainda pendentes; disponibilidade do HAFSQL real não confirmada.
+- Cache volátil, nodes alternativos não validados ao vivo, limites DHive/SQL separados, fallback entre protocolos não implementado.
+- Snaps ainda paginados localmente, histórico Hive Engine e swap quote pendentes. Orçamento em caracteres, não tokens.
+- Escrita desativada. Dependências precisam de auditoria antes de habilitar assinatura ou serviço público.
 
 ## Próxima ação
-Verificar CI 0.5.0 e corrigir falhas. Validar leitura em nodes reais. Próxima versão 0.6.0: recursos MCP, descoberta OpenRPC e HAFSQL, pesquisa bilíngue e melhor seleção de ferramentas. Consultar plano.md e AGENTS.md.
+Confirmar CI 0.6.0, corrigir falhas e auditar dependências. Validar leituras reais. Somente depois iniciar 0.7.0 (assinatura externa e permissões com aprovação humana, sem chaves privadas no MCP). Consultar plano.md e AGENTS.md.

@@ -1,6 +1,6 @@
 # Hive MCP
 
-Experimental v0.5.0 unified local stdio MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
+Experimental v0.6.0 unified local stdio MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
 
 ## Install
 
@@ -85,6 +85,17 @@ SQL tools accept only the hafsql schema, explicit columns, 1–8 filters (eq/gte
 - In-memory RPC cache: 10-second TTL, max 128 entries and 4 MB of serialized data; identical concurrent requests coalesce. Set HIVE_MCP_CACHE=0 to disable stored results. No persistent cache or stale fallback. HTTP extension limit: 60 attempts/minute, 4 concurrent requests. SQL and legacy DHive are separately limited/configured.
 - HIVE_MCP_MAX_RESPONSE_CHARS=8000 is a useful starting point for a small local model; default 24000, valid range 2000–24000. This is a character limit, not a token guarantee. JSON compacts before truncation; paginated replies retain actual rows and adjust the cursor to avoid skipping omitted rows. If even one row cannot fit, reduce selected fields/body size. Oversized legacy arrays may become a tagged rows envelope.
 - No automatic cross-provider substitution between HAFSQL and Hive RPC: equivalence of schemas/semantics must be validated first. REST uses fixed host and SQL remains opt-in.
+
+## Tool discovery and MCP resources (0.6.0)
+
+- search_tools: local Portuguese/English keyword search, optional provider filter, up to 20 compact matches.
+- suggest_tools: deterministic ranking for natural-language requests; returns up to 10 candidates (default 3), never executes them. No separate LLM or embedding model required. Scores are ranking heuristics, not probabilities.
+- Example: {"query":"saldo do token BEE"} -> get_engine_balances; {"query":"qual meu Hive Power"} -> get_hive_power.
+- list_methods and hafsql_list_endpoints now use bilingual synonym ranking. The OpenRPC and HAFSQL catalogs refresh lazily after five minutes.
+- hive_rpc_call validates explicitly declared required fields, positional/named structure and simple types; inferred OpenRPC schemas are not a complete chain type system. Complex schema references are not fully resolved.
+- MCP resources: hive://tools/catalog, hive://schema/openrpc, hive://method/{name}, hive://engine/contracts, hive://schema/hafsql. Some resources need a network connection or local schema snapshot. Resources follow the response character budget.
+- Tool index is local and manually curated; the smoke test checks registered names and count. SQL recommendations respect the opt-in configuration. Unknown intentions may yield no results or imperfect ranking.
+- Dependency audit warning: the 0.5.0 CI npm ci reported 26 vulnerabilities (3 critical). Runtime impact is not yet triaged. Keep this experimental MCP local/read-only until dependencies are reviewed; do not expose it publicly.
 
 ## Security
 

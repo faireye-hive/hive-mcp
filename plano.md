@@ -53,8 +53,18 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [ ] Redundância da sidechain blockchain e validação de head lag/frescor.
 - [ ] Classificação de intenção em linguagem natural fica no cliente ou etapa futura.
 
+## 0.6.0 — Descoberta inteligente
+- [x] Corrigir mock de failover da 0.5.0.
+- [x] Catálogo local das 61 ferramentas, busca bilíngue e ranking determinístico.
+- [x] search_tools e suggest_tools, sem chamadas externas para descobrir ferramentas.
+- [x] Recursos MCP de ferramentas, OpenRPC, métodos, contratos e HAFSQL.
+- [x] Busca bilíngue em OpenRPC/HAFSQL, TTL de catálogos e validação básica de parâmetros.
+- [x] Testes offline e smoke, versão e documentação.
+- [ ] Confirmar CI da correção e da 0.6.0.
+- [ ] Auditar dependências (npm ci anterior: 26 vulnerabilidades, 3 críticas), priorizar runtime antes de escrita ou HTTP.
+- [ ] Validar APIs reais, referências complexas OpenAPI/OpenRPC e seleção com prompts diversos.
+
 ## Próximas versões
-- 0.6.0: recursos MCP, catálogo OpenRPC aprimorado e pesquisa bilíngue.
 - 0.7.0: assinatura externa e aprovação explícita; nenhuma chave privada no MCP.
 - 0.8.0: eventos e monitoramento.
 - 0.9.0: transporte HTTP autenticado, Docker e documentação.

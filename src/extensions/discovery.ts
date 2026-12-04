@@ -124,6 +124,8 @@ export function searchTools(query:string,provider:string|undefined,limit:number,
  return entries.filter(e=>(!provider||e.provider===provider)&&(sqlEnabled||e.provider!=='hafsql_sql'||e.name==='hafsql_sql_status')).map((e,i)=>{
   let score=relevance(query,e.name+' '+e.description+' '+e.aliases);
   if(score&&engine&&e.provider==='hive_engine')score+=12;
+  if(score&&engine&&/\b(saldo|saldos|balance|balances|stake)\b/.test(normalized)&&e.name==='get_engine_balances')score+=20;
+  if(score&&engine&&/\b(preco|cotacao|price|quote)\b/.test(normalized)&&e.name==='get_token_price')score+=20;
   if(score&&hivePower&&!engine&&e.name==='get_hive_power')score+=25;
   if(score&&haf&&e.provider.startsWith('hafsql'))score+=12;
   if(normalized.includes('snaps')&&e.name==='get_snaps_page')score+=20;
