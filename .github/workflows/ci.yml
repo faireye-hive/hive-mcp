@@ -11,6 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
+      fail-fast: false
       matrix:
         node: [22, 24]
     steps:
@@ -23,3 +24,15 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run test:smoke
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Runtime and full dependency audit (informational; remediation required)
+        run: npm run audit:deps
+        continue-on-error: true
