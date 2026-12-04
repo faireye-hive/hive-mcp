@@ -13,6 +13,16 @@
     "declaration": true,
     "sourceMap": true
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "dist"]
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/tools/transaction.ts",
+    "src/tools/content-creation.ts",
+    "src/tools/crypto.ts",
+    "src/tools/messaging.ts",
+    "src/config/index.ts"
+  ]
 }

@@ -4,13 +4,13 @@ const path=require('node:path');
 const {Client}=require('@modelcontextprotocol/sdk/client/index.js');
 const {StdioClientTransport}=require('@modelcontextprotocol/sdk/client/stdio.js');
 test('MCP starts, registers expected tools and denies write tools',{timeout:30000},async()=>{
- const client=new Client({name:'hive-mcp-test',version:'0.6.0'},{capabilities:{}});
- const transport=new StdioClientTransport({command:process.execPath,args:[path.resolve(__dirname,'../../dist/index.js')],env:{HIVE_OPENRPC_PATH:path.resolve(__dirname,'../fixtures/openrpc.json'),HAFSQL_OPENAPI_PATH:path.resolve(__dirname,'../fixtures/hafsql-openapi.json'),HAFSQL_SQL_ENABLED:'0'}});
+ const client=new Client({name:'hive-mcp-test',version:'0.7.0'},{capabilities:{}});
+ const transport=new StdioClientTransport({command:process.execPath,args:[path.resolve(__dirname,'../../dist/index.js')],env:{HIVE_OPENRPC_PATH:path.resolve(__dirname,'../fixtures/openrpc.json'),HAFSQL_OPENAPI_PATH:path.resolve(__dirname,'../fixtures/hafsql-openapi.json'),HAFSQL_SQL_ENABLED:'0',HIVE_MCP_DRAFTS:'0'}});
  try{
   await client.connect(transport);
   const {tools}=await client.listTools();
   const names=tools.map(t=>t.name);
-  const expected=['get_account_info','get_account_history','get_vesting_delegations','get_post_content','get_posts_by_tag','get_posts_by_user','get_chain_properties','list_methods','get_method_schema','hive_rpc_call','fetch_doc_page','get_hive_power','get_engine_tokens','get_engine_balances','get_token_price','get_liquidity_pools','get_liquidity_positions','get_latest_replies','get_latest_snaps','engine_list_contracts','engine_get_contract','engine_list_tables','engine_find','engine_find_one','engine_get_transaction','engine_get_block','engine_get_latest_block','engine_get_block_by_hive','engine_get_status','get_engine_order_book','get_engine_trades','get_engine_delegations','get_engine_pending_unstakes','get_engine_pending_undelegations','get_engine_nft_collections','get_engine_nft_instances','get_hive_profile','get_hive_followers','get_hive_following','get_hive_community','list_hive_communities','get_community_subscribers','get_hive_subscriptions','get_community_posts','get_hive_account_posts','get_hive_notifications','get_hive_discussion','get_snaps_page','get_hive_balances','get_hive_rc','hafsql_list_endpoints','hafsql_get_endpoint','hafsql_rest_get','hafsql_sql_status','hafsql_list_tables','hafsql_describe_table','hafsql_query_table','get_provider_status','get_query_route','search_tools','suggest_tools'];
+  const expected=['get_account_info','get_account_history','get_vesting_delegations','get_post_content','get_posts_by_tag','get_posts_by_user','get_chain_properties','list_methods','get_method_schema','hive_rpc_call','fetch_doc_page','get_hive_power','get_engine_tokens','get_engine_balances','get_token_price','get_liquidity_pools','get_liquidity_positions','get_latest_replies','get_latest_snaps','engine_list_contracts','engine_get_contract','engine_list_tables','engine_find','engine_find_one','engine_get_transaction','engine_get_block','engine_get_latest_block','engine_get_block_by_hive','engine_get_status','get_engine_order_book','get_engine_trades','get_engine_delegations','get_engine_pending_unstakes','get_engine_pending_undelegations','get_engine_nft_collections','get_engine_nft_instances','get_hive_profile','get_hive_followers','get_hive_following','get_hive_community','list_hive_communities','get_community_subscribers','get_hive_subscriptions','get_community_posts','get_hive_account_posts','get_hive_notifications','get_hive_discussion','get_snaps_page','get_hive_balances','get_hive_rc','hafsql_list_endpoints','hafsql_get_endpoint','hafsql_rest_get','hafsql_sql_status','hafsql_list_tables','hafsql_describe_table','hafsql_query_table','get_provider_status','get_query_route','search_tools','suggest_tools','get_write_policy','prepare_hive_vote','prepare_hive_comment','prepare_hive_post','prepare_hive_transfer'];
   assert.deepEqual(names.sort(),expected.sort());
   for(const name of ['send_token','create_post','create_comment','vote_on_post','sign_message'])assert.ok(!names.includes(name));
   const {prompts}=await client.listPrompts();
@@ -47,9 +47,31 @@ test('MCP starts, registers expected tools and denies write tools',{timeout:3000
   const methodResource=await client.readResource({uri:'hive://method/condenser_api.get_accounts'});
   assert.equal(JSON.parse(methodResource.contents[0].text).name,'condenser_api.get_accounts');
   await assert.rejects(()=>client.readResource({uri:'hive://method/network_broadcast_api.broadcast_transaction'}));
+  const policy=await client.callTool({name:'get_write_policy',arguments:{}});
+  assert.equal(JSON.parse(policy.content[0].text).enabled,false);
+  const draft=await client.callTool({name:'prepare_hive_vote',arguments:{author:'alice',permlink:'test',weight:1000}});
+  assert.equal(draft.isError,true);
   const blocked=await client.callTool({name:'hive_rpc_call',arguments:{method:'network_broadcast_api.broadcast_transaction',params:{}}});
   assert.equal(blocked.isError,true);
   const invalid=await client.callTool({name:'hive_rpc_call',arguments:{method:'condenser_api.get_accounts',params:{}}});
   assert.equal(invalid.isError,true);
+ }finally{await client.close();}
+});
+
+test('opt-in drafts remain unsigned and cannot self-approve',{timeout:30000},async()=>{
+ const client=new Client({name:'draft-test',version:'0.7.0'},{capabilities:{}});
+ const transport=new StdioClientTransport({command:process.execPath,args:[path.resolve(__dirname,'../../dist/index.js')],env:{HIVE_MCP_DRAFTS:'1',HIVE_MCP_DRAFT_ACCOUNT:'alice',HIVE_MCP_DRAFT_OPERATIONS:'vote',HAFSQL_SQL_ENABLED:'0'}});
+ try{
+  await client.connect(transport);
+  const result=await client.callTool({name:'prepare_hive_vote',arguments:{author:'bob',permlink:'test',weight:1000}});
+  assert.equal(result.isError,undefined);
+  const d=JSON.parse(result.content[0].text);
+  assert.equal(d.signed,false);assert.equal(d.broadcast,false);
+  assert.equal(d.requiresExternalApproval,true);
+  assert.equal(d.payload.operations[0][1].voter,'alice');
+  const denied=await client.callTool({name:'prepare_hive_transfer',arguments:{to:'bob',amount:'1.000',currency:'HIVE'}});
+  assert.equal(denied.isError,true);
+  const {tools}=await client.listTools();
+  assert.ok(!tools.some(x=>/^(approve|sign|broadcast|execute)_/.test(x.name)));
  }finally{await client.close();}
 });

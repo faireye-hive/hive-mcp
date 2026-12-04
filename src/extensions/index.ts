@@ -6,6 +6,7 @@ import { registerAccountTools } from './accounts';
 import { registerHafsqlTools } from './hafsql';
 import { registerProviderTools } from './providers';
 import { registerDiscoveryTools } from './discovery-tools';
+import { registerDraftTools } from './draft-tools';
 export { compactReplies } from './social';
 export function registerExtensions(server:McpServer){
  registerOpenRpcTools(server);
@@ -15,4 +16,5 @@ export function registerExtensions(server:McpServer){
  registerHafsqlTools(server);
  registerProviderTools(server);
  registerDiscoveryTools(server);
+ registerDraftTools(server);
 }

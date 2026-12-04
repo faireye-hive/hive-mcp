@@ -11,7 +11,7 @@ export function registerPrompts(server: McpServer): void {
   // Create Post prompt
   server.prompt(
     "create-post",
-    "Create a new post on Hive blockchain",
+    "Prepare a post draft for human review; no publication",
     schemas.createPostPromptSchema,
     promptsTools.createPostPrompt
   );
