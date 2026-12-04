@@ -3,7 +3,7 @@
   "publishConfig": {
     "access": "public"
   },
-  "version": "1.0.0-rc.2",
+  "version": "1.0.0-rc.3",
   "main": "dist/index.js",
   "type": "commonjs",
   "scripts": {
@@ -71,7 +71,8 @@
     "LICENSE",
     "scripts/live-check.cjs",
     "scripts/check-package.cjs",
-    "scripts/sql-live-check.cjs"
+    "scripts/sql-live-check.cjs",
+    "CHANGELOG.md"
   ],
   "bin": {
     "hive-mcp": "dist/index.js"

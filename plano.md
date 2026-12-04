@@ -131,7 +131,16 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Run 47411668772: 127 testes offline, 5 smoke, Docker, Compose, npm pack e auditoria 0 aprovados; 41/41 checks live RPC/REST aprovados.
 - [ ] SQL live: servidor público não suporta SSL (run 47411668772); preservar verify-full, não rebaixar segurança. Aguardar suporte TLS pelo provedor ou alternativa confiável.
 - [x] Adicionar CI explícita de scan de imagem (Trivy action fixada por SHA, versão do scanner fixa, HIGH/CRITICAL bloqueantes).
-- [ ] Confirmar resultado do scan e revisar aplicação; publicação npm somente autorizada.
+- [x] Scan rc.2 47411999763: 23 achados OS (1 crítico), 19 altos npm/tar global; remediar imagem na rc.3.
+
+## 1.0.0-rc.3 — Redução da superfície de ataque e distribuição
+- [x] Confirmar auditoria rc.2 e identificar origem dos 42 achados.
+- [x] Runtime distroless Node 24 Debian 13, sem npm/shell; preservar UID 1000 e volume.
+- [x] Rejeitar cabeçalhos HTTP duplicados, prazo de leitura do corpo e envelope RPC inconsistente; regressões.
+- [x] Separar SQL live opcional do teste RPC/REST; manter verify-full obrigatório e falha explícita no job SQL.
+- [x] CHANGELOG e documentação de distribuição; npm permanece privado.
+- [ ] Confirmar CI rc.3 e scan de imagem; não declarar estabilidade sem evidência.
+- [ ] Revisar digest imutável da base e segurança de aplicação; carteira e SQL continuam experimentais/pendentes.
 
 ## Próximas versões
 - 1.0.0 estável: somente após evidências e resolução de bloqueios relevantes.

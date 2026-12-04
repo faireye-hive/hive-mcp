@@ -6,7 +6,7 @@ import {HttpConfig,authorized} from './config';
 const MAX_BODY=65536;
 function reply(res:ServerResponse,status:number,message:string){
  if(res.headersSent||res.destroyed)return;
- res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});
+ res.writeHead(status,{'content-type':'application/json','cache-control':'no-store','connection':'close'});
  res.end(JSON.stringify({error:message}));
 }
 class BodyError extends Error{constructor(public status:number,message:string){super(message);}}
@@ -14,15 +14,22 @@ async function readBody(req:IncomingMessage){
  const length=req.headers['content-length'];
  if(length!==undefined&&(!/^\d+$/.test(length)||Number(length)>MAX_BODY))throw new BodyError(413,'Request too large');
  const chunks:Buffer[]=[];let size=0;
+ const deadline=setTimeout(()=>req.destroy(),10000);
+ deadline.unref();
+ try{
  // Destroy the connection for streamed bodies that cross the cap; never buffer beyond it.
  for await(const chunk of req){const b=Buffer.isBuffer(chunk)?chunk:Buffer.from(chunk);size+=b.length;if(size>MAX_BODY)throw new BodyError(413,'Request too large');chunks.push(b);}
  try{return JSON.parse(Buffer.concat(chunks).toString('utf8'));}catch{throw new BodyError(400,'Invalid JSON');}
+ }finally{clearTimeout(deadline);}
 }
 export function createHttpServer(config:HttpConfig,monitor?:Monitor){
  let active=0;let stamps:number[]=[];
  const http=createServer({maxHeaderSize:8192,requestTimeout:15000,keepAliveTimeout:5000},(req,res)=>{
   res.setHeader('cache-control','no-store');res.setHeader('x-content-type-options','nosniff');
   res.setHeader('referrer-policy','no-referrer');
+  const sensitive=new Set(['host','authorization','content-type','content-length','transfer-encoding','mcp-session-id','origin']);
+  const seen=new Set<string>();
+  for(let i=0;i<req.rawHeaders.length;i+=2){const k=req.rawHeaders[i].toLowerCase();if(sensitive.has(k)){if(seen.has(k)){req.resume();reply(res,400,'Duplicate security-sensitive header');return;}seen.add(k);}}
   if(!config.hosts.has((req.headers.host||'').toLowerCase())){req.resume();reply(res,403,'Invalid Host');return;}
   // No browser/CORS access; server-to-server clients only. Prevent DNS rebinding and CSRF.
   if(req.headers.origin!==undefined){req.resume();reply(res,403,'Origin not allowed');return;}

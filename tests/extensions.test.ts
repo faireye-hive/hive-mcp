@@ -49,3 +49,5 @@ test('public RPC refusal uses configured alternate without retrying denied endpo
  const spy=jest.spyOn(globalThis,'fetch').mockResolvedValueOnce(new Response('',{status:403})).mockImplementation(async()=>new Response(JSON.stringify({jsonrpc:'2.0',id:1,result:[{symbol:'BEE'}]})));
  try{const result=await rpc('https://api.hive-engine.com/rpc/contracts','find',{contract:'tokens',table:'tokens',query:{symbol:'BEE'},limit:1});expect(result).toEqual([{symbol:'BEE'}]);expect(spy.mock.calls.map(c=>c[0])).toEqual(['https://api.hive-engine.com/rpc/contracts','https://api.primersion.com/contracts']);}finally{spy.mockRestore();}
 });
+
+test('invalid RPC envelope is not accepted or cached',async()=>{const spy=jest.spyOn(globalThis,'fetch').mockImplementation(async()=>new Response(JSON.stringify({jsonrpc:'2.0',id:999,result:{unexpected:true}})));try{await expect(rpc('https://api.hive-engine.com/rpc/blockchain','getBlockInfo',{blockNumber:123456})).rejects.toThrow('Invalid RPC response');}finally{spy.mockRestore();}});

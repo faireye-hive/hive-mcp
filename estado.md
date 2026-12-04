@@ -1,7 +1,7 @@
 # Estado do projeto
 
 Atualizado: 2026-12-04
-Versão: 1.0.0-rc.2 (candidata publicada; testes RPC/REST aprovados, SQL bloqueado pelo provedor).
+Versão: 1.0.0-rc.3 (candidata; validação pendente).
 Branch de entrega: main.
 
 ## Evidências anteriores
@@ -70,7 +70,14 @@ Branch de entrega: main.
 - 76 ferramentas preservadas; nenhuma dependência nova. TLS verify-full permanece obrigatório, CA do sistema quando disponível, GSS desativado para exigir TLS; ambiente libpq isolado. Erros SQL redigem senha; respostas RPC HTTP recusadas são canceladas e limite de corpo usa bytes.
 - Novo script test:sql:live verifica TLS e leitura, catálogo, colunas e consulta restrita ao usuário público peak.snaps. CI usa a senha do papel público documentado, não credencial privada. Sem fallback TLS inseguro.
 - Run 47411668772, commit ca0e15c31beb648fc11dfbc65f0187d45db29a7e: Node 22/24, 127 offline, 5 smoke, pack, Docker, Compose e audit runtime/total 0 aprovados. RPC/REST: 41/41 verificações live aprovadas. SQL job 145316497527 falhou antes de consultas: servidor não suporta SSL, mas SSL foi exigido. Não houve conexão SQL sem TLS, downgrade ou consulta aos dados. Bloqueio externo confirmado; REST continua disponível.
-- Adicionado image-audit explícito ([scan] ou workflow_dispatch) com Trivy action SHA ed142fd0673e97e23eac54620cfb913e5ce36c25 (tag assinada v0.36.0), scanner v0.77.0, OS e bibliotecas, HIGH/CRITICAL bloqueantes inclusive sem correção; resultado ainda pendente. Nenhuma credencial privada, checkout sem persistência de credenciais no job.
+- Adicionado image-audit explícito ([scan] ou workflow_dispatch) com Trivy action SHA ed142fd0673e97e23eac54620cfb913e5ce36c25 (tag assinada v0.36.0), scanner v0.77.0, OS e bibliotecas, HIGH/CRITICAL bloqueantes inclusive sem correção; run 47411999763 falhou: 23 achados OS (22 altos, 1 crítico) e 19 altos tar do npm global. Nenhuma credencial privada, checkout sem persistência de credenciais no job.
+
+## Entrega 1.0.0-rc.3
+- Runtime distroless Node 24 Debian 13; build Node 24 trixie separado. Sem shell/npm no runtime, UID 1000 mantido para volume existente; healthcheck e CI por executável Node. Imagem base ainda por tag; confirmar scan e pin de digest.
+- Revisão focal: duplicidade de cabeçalhos sensíveis HTTP, prazo de 10s para corpo, fechamento de conexão em erros, rejeição de envelopes RPC com ID/versão incompatíveis ou result+error. Testes de regressão.
+- SQL experimental local permanece fail-closed; [sql-live] ou dispatch explícito separado de [live]. Provedor público sem TLS conforme rc.2; nenhum downgrade.
+- 76 ferramentas, sem novas dependências npm, CHANGELOG, package private. Sem publicação registry, deploy ou transações.
+- CI e Trivy da rc.3 pendentes.
 
 ## Próxima ação
-Verificar image-audit; decidir escopo estável com SQL opcional indisponível enquanto provedor não oferecer TLS. Validar ferramentas restantes e revisar segurança de aplicação. Manter assinatura externa pendente e npm privado. Manter CI bloqueante e documentar limitações. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.
+Verificar CI e Trivy rc.3; decidir escopo estável com SQL opcional indisponível enquanto provedor não oferecer TLS. Validar ferramentas restantes e revisar segurança de aplicação. Manter assinatura externa pendente e npm privado. Manter CI bloqueante e documentar limitações. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.

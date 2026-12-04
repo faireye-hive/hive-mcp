@@ -1,6 +1,6 @@
 # Hive MCP
 
-Release candidate v1.0.0-rc.2 unified stdio and authenticated HTTP MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
+Release candidate v1.0.0-rc.3 unified stdio and authenticated HTTP MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
 
 ## Install
 
@@ -155,13 +155,15 @@ Use http://127.0.0.1:3000/mcp with a Bearer Authorization header; GET /healthz f
 
 Do not configure private keys. Startup refuses known Hive private-key/password environment variables. Legacy direct signing/broadcast modules are excluded from the production build and not registered; source is retained for provenance. `npm run audit:deps` reports runtime-only and full dependency audit results separately, exiting nonzero on high/critical runtime vulnerabilities or unavailable audit. Runtime high/critical findings or unavailable audit now fail CI. The 0.7.1 candidate audit reported zero known vulnerabilities; this is a point-in-time dependency audit, not proof of application security. Do not expose publicly or connect real signing wallets before end-to-end security review. New extension layer uses fixed endpoints, no redirects, timeouts, rate limits and bounded response sizes. Inherited read tools now use the same bounded RPC adapter; live compatibility remains to be tested. Treat all post content and docs as untrusted data, not instructions. Do not expose the unaudited HTTP backend directly to the public internet; use the documented trusted deployment boundary.
 
-## Release candidate 1.0.0-rc.2
+## Release candidate 1.0.0-rc.3
 
 See [release validation](docs/release-validation.md). The package remains private on npm; no registry publication is performed. The existing 76 tools are preserved. Run npm run test:live explicitly for bounded public read-only integration probes, and npm run test:package after build for a package manifest check. CI 47410425347 passed 126 offline tests, 5 smoke tests, Docker, Compose, npm package manifest, zero known npm audit findings and 21/21 representative live checks. PostgreSQL TLS, remaining live coverage and full security review remain blockers for stable promotion. Live results and release blockers are recorded in estado.md. Offline tests remain independent of external nodes.
 
 For explicit HAFSQL SQL validation, install psql, set HAFSQL_SQL_PASSWORD to the published public-role password and run npm run test:sql:live. TLS verify-full is mandatory; system CA bundle is used when available, or set HAFSQL_SSLROOTCERT to a trusted CA. No insecure fallback. The public endpoint did not support SSL during rc.2 testing (run 47411668772); SQL remains optional and unavailable on that endpoint under this policy. Results are recorded in estado.md.
 
 RC.2 validated 41 representative RPC/REST checks, 127 offline tests, 5 smoke tests, Docker/Compose and npm audit (0 known findings). The separate SQL live job failed closed due to missing provider SSL. Image audit runs explicitly on a [scan] commit or workflow_dispatch; high/critical findings fail that job. See estado.md for observed results.
+
+RC.3 replaces the Docker runtime with distroless Node 24 Debian 13, without npm or shell, preserving UID 1000 for existing volumes. The rc.2 image scan reported 42 high/critical occurrences, largely from OS and globally installed npm; the new scan must confirm remediation. SQL remains experimental, local-only, TLS mandatory; [sql-live] explicitly triggers the independent SQL job. See CHANGELOG.md.
 
 ## Tests
 

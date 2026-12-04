@@ -41,7 +41,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t hive-mcp:ci .
+      - run: docker build --pull -t hive-mcp:ci .
       - name: Container smoke
         shell: bash
         run: |
@@ -52,7 +52,8 @@ jobs:
           curl -fsS http://127.0.0.1:3000/healthz
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3000/mcp)" = 401
           curl -fsS -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"docker-ci","version":"1"}}}' http://127.0.0.1:3000/mcp | grep -q '"serverInfo"'
-          test "$(docker exec hive-mcp-ci id -u)" != 0
+          test "$(docker exec hive-mcp-ci /nodejs/bin/node -p 'process.getuid()')" = 1000
+          docker exec hive-mcp-ci /nodejs/bin/node -e "const fs=require('node:fs');for(const p of ['/bin/sh','/usr/local/bin/npm','/usr/local/lib/node_modules/npm'])if(fs.existsSync(p))process.exit(1)"
   compose:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -64,11 +65,12 @@ jobs:
           export HIVE_MCP_HTTP_TOKEN=$(openssl rand -hex 32)
           export HIVE_MCP_MONITOR=1
           trap 'docker compose down -v >/dev/null 2>&1 || true' EXIT
-          docker compose up --build -d
+          docker compose build --pull
+          docker compose up -d
           for i in {1..30}; do curl -fsS http://127.0.0.1:3000/healthz && break; sleep 1; done
           curl -fsS http://127.0.0.1:3000/healthz
           curl -fsS -H "Authorization: Bearer $HIVE_MCP_HTTP_TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_monitor_status","arguments":{}}}' http://127.0.0.1:3000/mcp | jq -e '.result.content[0].text | fromjson | .enabled == true'
-          docker compose exec -T hive-mcp test -f /data/monitor/monitor.lock
+          docker compose exec -T hive-mcp /nodejs/bin/node -e "if(!require('node:fs').existsSync('/data/monitor/monitor.lock'))process.exit(1)"
           docker compose restart hive-mcp
           for i in {1..30}; do curl -fsS http://127.0.0.1:3000/healthz && break; sleep 1; done
           curl -fsS http://127.0.0.1:3000/healthz
@@ -86,7 +88,7 @@ jobs:
       - run: npm run build
       - run: npm run test:live
   sql-live:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[live]'))
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main' && contains(github.event.head_commit.message, '[sql-live]'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -112,7 +114,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: docker build -t hive-mcp:scan .
+      - run: docker build --pull -t hive-mcp:scan .
       - name: Scan OS and application dependencies (HIGH and CRITICAL block)
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0, verified signed release tag
         with:

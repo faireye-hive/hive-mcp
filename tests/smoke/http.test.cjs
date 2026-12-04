@@ -32,6 +32,7 @@ test('authenticated stateless HTTP, isolation and rejection paths',{timeout:3000
   assert.equal((await post({})).status,401);
   assert.equal((await post({...headers,authorization:'Bearer '+randomBytes(32).toString('hex')})).status,401);
   assert.equal(await rawPost({...headers,host:'evil.example'}),403);
+  assert.equal(await rawPost({...headers,authorization:['Bearer '+token,'Bearer '+token]}),400);
   assert.equal(await rawPost({...headers,origin:'https://evil.example'}),403);
   assert.equal((await fetch(url+'/mcp',{headers})).status,405);
   assert.equal((await post({...headers,'mcp-session-id':'fake'})).status,400);
