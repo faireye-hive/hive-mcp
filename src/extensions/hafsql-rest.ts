@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { request } from './rpc';
 const BASE='https://rpc.mahdiyari.info/hafsql';
 type Param={name:string;in:string;required?:boolean;schema?:{type?:string;enum?:unknown[]}};
@@ -5,7 +6,7 @@ type Op={summary?:string;description?:string;parameters?:Param[]};
 type Spec={paths:Record<string,{get?:Op;parameters?:Param[]}>};
 let cache:Promise<Spec>|undefined;
 export async function hafSpec(){
- if(!cache)cache=(async()=>{const spec=JSON.parse(await request(BASE+'/openapi.json',undefined,10000000));if(!spec.paths||typeof spec.paths!=='object'||Array.isArray(spec.paths))throw Error('Invalid HAFSQL OpenAPI');return spec as Spec;})().catch(e=>{cache=undefined;throw e;});
+ if(!cache)cache=(async()=>{const raw=process.env.HAFSQL_OPENAPI_PATH?await readFile(process.env.HAFSQL_OPENAPI_PATH,'utf8'):await request(BASE+'/openapi.json',undefined,10000000);if(raw.length>10000000)throw Error('OpenAPI too large');const spec=JSON.parse(raw);if(!spec.paths||typeof spec.paths!=='object'||Array.isArray(spec.paths))throw Error('Invalid HAFSQL OpenAPI');return spec as Spec;})().catch(e=>{cache=undefined;throw e;});
  return cache;
 }
 function safePath(path:string){return /^\/[A-Za-z0-9_{}\-/]+$/.test(path)&&!path.includes('//')&&!path.includes('..');}
@@ -24,9 +25,9 @@ export function hafUrl(spec:Spec,path:string,args:Record<string,string|number|bo
  const params=parameters(spec,path);let resolved=path;const query=new URLSearchParams();
  for(const key of Object.keys(args)){if(!params.some(p=>p.name===key))throw Error('Unknown parameter: '+key);}
  for(const p of params){
-  const v=args[p.name];if(v===undefined){if(p.required||p.in==='path')throw Error('Missing parameter: '+p.name);continue;}
+  const provided=Object.prototype.hasOwnProperty.call(args,p.name)?args[p.name]:undefined;const v=provided===undefined&&p.in==='query'&&p.schema?.type==='integer'&&/^(limit|page_size|page-size|count|per_page)$/i.test(p.name)?20:provided;if(v===undefined){if(p.required||p.in==='path')throw Error('Missing parameter: '+p.name);continue;}
   if(p.schema?.enum&&!p.schema.enum.includes(v))throw Error('Invalid enum: '+p.name);
-  const type=p.schema?.type;if(type==='integer'&&!(typeof v==='number'&&Number.isInteger(v))||type==='number'&&typeof v!=='number'||type==='boolean'&&typeof v!=='boolean'||type==='string'&&typeof v!=='string')throw Error('Wrong parameter type: '+p.name);
+  const type=p.schema?.type;if(type&&!['integer','number','boolean','string'].includes(type))throw Error('Unsupported parameter type: '+p.name);if(type==='integer'&&!(typeof v==='number'&&Number.isInteger(v))||type==='number'&&typeof v!=='number'||type==='boolean'&&typeof v!=='boolean'||type==='string'&&typeof v!=='string')throw Error('Wrong parameter type: '+p.name);
   if(/^(limit|page_size|page-size|count|per_page)$/i.test(p.name)&&(!Number.isInteger(Number(v))||Number(v)<1||Number(v)>100))throw Error('Page size must be 1–100');
   if(String(v).length>500)throw Error('Parameter too long');
   if(p.in==='path'){if(!/^[A-Za-z0-9_@.-]+$/.test(String(v))||['.','..'].includes(String(v)))throw Error('Unsafe path value');resolved=resolved.replace('{'+p.name+'}',encodeURIComponent(String(v)));}

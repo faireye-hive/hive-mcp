@@ -14,14 +14,16 @@ export function buildHafQuery(q:Query){
  return {sql,vars};
 }
 export function sqlEnabled(){return process.env.HAFSQL_SQL_ENABLED==='1'&&!!process.env.HAFSQL_SQL_PASSWORD;}
-export async function runHafSql(sql:string,vars:Record<string,string>={}):Promise<unknown[]>{
+let active=false;let recent:number[]=[];
+async function runHafSql(sql:string,vars:Record<string,string>={}):Promise<unknown[]>{
  if(!sqlEnabled())throw Error('SQL disabled: set HAFSQL_SQL_ENABLED=1 and HAFSQL_SQL_PASSWORD');
+ const now=Date.now();recent=recent.filter(t=>now-t<60000);if(active||recent.length>=10)throw Error('SQL busy or rate limited');recent.push(now);active=true;
  const args=['-X','-w','-q','-A','-t','-v','ON_ERROR_STOP=1','-h','hafsql-sql.mahdiyari.info','-p','5432','-U','hafsql_public','-d','haf_block_log'];
  for(const [k,v] of Object.entries(vars))args.push('-v',k+'='+v);
  const env={PATH:process.env.PATH||'/usr/bin:/bin',PGPASSWORD:process.env.HAFSQL_SQL_PASSWORD,PGCONNECT_TIMEOUT:'5',PGSSLMODE:'verify-full',PGOPTIONS:'-c default_transaction_read_only=on -c statement_timeout=8000 -c lock_timeout=2000 -c search_path=pg_catalog'};
  // Permit an operator-provided trusted PostgreSQL CA file.
  const child=spawn('psql',args,{env:{...env,...(process.env.HAFSQL_SSLROOTCERT?{PGSSLROOTCERT:process.env.HAFSQL_SSLROOTCERT}:{})},stdio:['pipe','pipe','pipe']});
- return new Promise((resolve,reject)=>{
+ return new Promise<unknown[]>((resolve,reject)=>{
   let output='',error='',size=0;
   child.stdout.setEncoding('utf8');let stopped=false;
   const timer=setTimeout(()=>{stopped=true;child.kill('SIGKILL');reject(Error('HAFSQL query timed out'));},15000);
@@ -31,7 +33,7 @@ export async function runHafSql(sql:string,vars:Record<string,string>={}):Promis
   child.stdin.on('error',()=>{});
   child.on('close',code=>{clearTimeout(timer);if(stopped)return;if(code!==0){reject(Error('HAFSQL query failed: '+error.slice(0,1000)));return;}try{const result=JSON.parse(output.trim());if(!Array.isArray(result))throw Error('Unexpected SQL response');resolve(result);}catch(e){reject(e);}});
   child.stdin.end("BEGIN READ ONLY;\nSELECT COALESCE(json_agg(r),'[]'::json) FROM ("+sql+") r;\nROLLBACK;\n");
- });
+ }).finally(()=>{active=false;});
 }
 export async function listHafTables(){
  return runHafSql("SELECT table_name, table_type FROM information_schema.tables WHERE table_schema = 'hafsql' ORDER BY table_name LIMIT 500");

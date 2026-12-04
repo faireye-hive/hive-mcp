@@ -1,6 +1,6 @@
 # Hive MCP
 
-Experimental v0.3.0 unified local stdio MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
+Experimental v0.4.0 unified local stdio MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
 
 ## Install
 
@@ -59,6 +59,22 @@ Example MCP arguments for engine_find:
 ```
 
 New paginated tools return rows, returned, limit, offset and nextOffset (a full page indicates a possible next page, not proof of more rows). Use smaller pages or a projection if the general response limit is hit. Older tools keep their array format. Generic queries support a bounded subset of Mongo selectors, no executable or regex operators. The fixed endpoints are /rpc/contracts and /rpc/blockchain on api.hive-engine.com. No broadcast or contract actions. Live RPC availability and fields must still be verified. Block ranges are intentionally excluded because public nodes frequently disable the expensive method.
+
+## Hive social and HAFSQL (0.4.0)
+
+Social tools: get_hive_profile, get_hive_followers, get_hive_following, get_hive_community, list_hive_communities, get_community_subscribers, get_hive_subscriptions, get_community_posts, get_hive_account_posts, get_hive_notifications, get_hive_discussion, get_snaps_page. Account tools: get_hive_balances, get_hive_rc.
+
+For Snaps, use get_snaps_page with sort=latest or votes, limit=10, offset=0. Reuse the returned permlink for subsequent pages. This ranks the direct replies fetched from Hive; it does not yet paginate upstream RPC or support nested Snaps. Large upstream responses may exceed the RPC cap.
+
+### HAFSQL REST
+
+Source: https://rpc.mahdiyari.info/hafsql/openapi.json. The live catalog determines which GET paths are available. Use hafsql_list_endpoints, hafsql_get_endpoint, then hafsql_rest_get. Unsupported endpoints, unresolved parameter references and non-GET operations fail closed. Set HAFSQL_OPENAPI_PATH to a trusted local schema snapshot if desired. The test fixture is synthetic, not a claim about live routes.
+
+### Optional PostgreSQL
+
+Documentation: https://mahdiyari.gitlab.io/hafsql/. Install the PostgreSQL client (Ubuntu/Kubuntu: sudo apt install postgresql-client). SQL is disabled by default. In the MCP process environment set HAFSQL_SQL_ENABLED=1 and HAFSQL_SQL_PASSWORD to the published public-role password from the documentation. Host, port, database and public role are fixed. The connection requires TLS verify-full and a trusted CA; configure HAFSQL_SSLROOTCERT if needed. No plaintext fallback. Use hafsql_sql_status (configuration only), hafsql_list_tables, hafsql_describe_table, and hafsql_query_table.
+
+SQL tools accept only the hafsql schema, explicit columns, 1–8 filters (eq/gte/lte), optional ordering and up to 50 rows. No arbitrary SQL, joins, writes or function calls from the model. Values are quoted via psql variables, read-only transactions, timeouts, a concurrency limit and a request cap. Prefer REST/RPC where available; use selective filters to avoid expensive scans. The PostgreSQL public role and service availability are externally controlled. Neither provider has been live-tested yet. No automatic cross-provider fallback is claimed.
 
 ## Security
 

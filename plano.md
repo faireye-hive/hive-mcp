@@ -21,13 +21,26 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Order book, trades, delegações, cooldowns, coleções e instâncias NFT.
 - [x] Preservar 19 ferramentas anteriores e acrescentar 17.
 - [x] Testes offline e smoke test atualizados, documentação e versão.
-- [ ] Confirmar CI da 0.3.0 e validar chamadas em nodes reais.
+- [x] Confirmar CI da 0.3.0: run 47390195447 aprovado nos dois jobs.
+- [ ] Validar chamadas em nodes reais.
 - [ ] Melhorar paginação para respostas truncadas, validar índices suportados e limites dos nodes.
 - [ ] Histórico de transferências por conta: requer indexador externo; não confundir com getTransactionInfo.
 - [ ] Cotação de swaps e histórico além do limite da tabela de trades: etapa futura.
 
+## 0.4.0 — Social e HAFSQL
+- [x] Consultar documentação de Hive Bridge e HAFSQL.
+- [x] Perfil, seguidores, comunidades, inscrições, feed, comentários, notificações e discussões.
+- [x] Snaps com paginação local, seleção por votos/data e limite de texto.
+- [x] Saldos, savings, recompensas, power down e RC.
+- [x] HAFSQL REST: descoberta dinâmica de GET via OpenAPI, parâmetros declarados e host fixo.
+- [x] HAFSQL PostgreSQL opcional: descoberta de tabelas/colunas e filtros estruturados somente leitura, sem SQL arbitrário.
+- [x] Testes offline e smoke, versão, README e documentação.
+- [ ] Confirmar CI da 0.4.0.
+- [ ] Validar catálogo REST real (URL indisponível durante revisão), SQL com TLS e APIs sociais reais.
+- [ ] Melhorar paginação upstream dos Snaps, implementar fallback seletivo entre provedores após validação.
+- [ ] Histórico/indexação Hive Engine separado do HAFSQL, que é dados Hive/HAF.
+
 ## Próximas versões
-- 0.4.0: ferramentas sociais, comunidades, Snaps paginados e contas.
 - 0.5.0: failover, cache, limites globais e métricas.
 - 0.6.0: recursos MCP, catálogo OpenRPC aprimorado e pesquisa bilíngue.
 - 0.7.0: assinatura externa e aprovação explícita; nenhuma chave privada no MCP.
