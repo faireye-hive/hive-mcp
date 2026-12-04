@@ -1,0 +1,7 @@
+# 1.0 release validation
+
+The candidate remains private on npm (no publication). Existing 76 tool names are retained. The release gate requires offline tests, stdio/HTTP smoke, blocking dependency audit, Docker and Compose, npm pack manifest, and public read-only integration checks. The live test is explicit and separate from offline CI; it does not create watchers or transactions. Results include only compact status/latency/error messages, no full post/account bodies. Public endpoints can be unavailable or rate-limited; a failed probe does not alone establish an implementation bug.
+
+Run locally: npm ci --ignore-scripts; npm run build; npm test; npm run test:smoke; npm run test:package; npm run test:live. The live suite covers representative Hive, Hive Engine and catalog queries, not every tool. SQL TLS, HAFSQL REST endpoint execution, all 76 live methods, wallet integration and public multi-tenant security remain separate gates. No real keys or transactions. A zero npm audit is not a code or container vulnerability scan.
+
+The candidate uses existing HTTP bearer, single-operator boundary and local stdio. Do not expose plaintext publicly. Production image pinning/scanning, HTTPS proxy, end-to-end security review and OAuth if needed remain operator responsibilities. See docs/http.md.

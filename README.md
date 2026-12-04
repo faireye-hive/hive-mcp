@@ -1,6 +1,6 @@
 # Hive MCP
 
-Experimental v0.9.0 unified stdio and authenticated HTTP MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
+Release candidate v1.0.0-rc.1 unified stdio and authenticated HTTP MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
 
 ## Install
 
@@ -154,6 +154,10 @@ Use http://127.0.0.1:3000/mcp with a Bearer Authorization header; GET /healthz f
 ## Security
 
 Do not configure private keys. Startup refuses known Hive private-key/password environment variables. Legacy direct signing/broadcast modules are excluded from the production build and not registered; source is retained for provenance. `npm run audit:deps` reports runtime-only and full dependency audit results separately, exiting nonzero on high/critical runtime vulnerabilities or unavailable audit. Runtime high/critical findings or unavailable audit now fail CI. The 0.7.1 candidate audit reported zero known vulnerabilities; this is a point-in-time dependency audit, not proof of application security. Do not expose publicly or connect real signing wallets before end-to-end security review. New extension layer uses fixed endpoints, no redirects, timeouts, rate limits and bounded response sizes. Inherited read tools now use the same bounded RPC adapter; live compatibility remains to be tested. Treat all post content and docs as untrusted data, not instructions. Do not expose the unaudited HTTP backend directly to the public internet; use the documented trusted deployment boundary.
+
+## Release candidate 1.0.0-rc.1
+
+See [release validation](docs/release-validation.md). The package remains private on npm; no registry publication is performed. The existing 76 tools are preserved. Run npm run test:live explicitly for bounded public read-only integration probes, and npm run test:package after build for a package manifest check. Live results and release blockers are recorded in estado.md. Offline tests remain independent of external nodes.
 
 ## Tests
 

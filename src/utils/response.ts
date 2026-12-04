@@ -52,6 +52,7 @@ export function boundedJson(data:unknown,budget=responseBudget()):string {
    const envelope=(selected:unknown[])=>({...meta,[field]:selected,returned:selected.length,...(typeof obj.offset==='number'&&selected.length<source.length?{nextOffset:obj.offset+selected.length}:{})});
    if(JSON.stringify(envelope([])).length<=budget){
     for(const row of source){if(JSON.stringify(envelope([...rows,row])).length>budget)break;rows.push(row);}
+    if(source.length&&rows.length===0&&typeof obj.offset==='number')return JSON.stringify({truncated:true,pageBlocked:true,originalReturned:source.length,offset:obj.offset,nextOffset:null,returned:0,[field]:[],message:'First row exceeds response budget; reduce fields or increase budget'});
     return JSON.stringify(envelope(rows));
    }
   }

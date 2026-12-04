@@ -1,7 +1,7 @@
 # Estado do projeto
 
 Atualizado: 2026-12-04
-Versão: 0.9.0 experimental (código publicado e CI aprovada).
+Versão: 1.0.0-rc.1 (candidata, validação pendente).
 Branch de entrega: main.
 
 ## Evidências anteriores
@@ -56,5 +56,13 @@ Branch de entrega: main.
 - Commit de transporte a5f022136f89445bb26059a1ef1e6e7fdb8f9cb7. Smoke HTTP, CI container e docs adicionados nesta entrega; resultado CI final ainda não confirmado. Run intermediário 47405116699 falhou na compilação por tipos Node de headersTimeout e callback de timeout; corrigidos via propriedades do servidor e listener tipado. Run 47405446161 compilou e passou testes offline, mas o smoke Host via fetch no Node 24 enviou o Host padrão; teste alterado para node:http com cabeçalhos explícitos. Revalidação concluída: run 47405574673 no commit a544baf348ecb1ea82cf70aacc83427b6cb0f78a, jobs Node 22/24, 124 testes offline, 5 smoke, build Docker e teste do container não root/autenticado aprovados; auditoria runtime e total 0 vulnerabilidades conhecidas. Docker Compose não executado separadamente.
 - Limites não substituem proteção proxy contra tráfego anônimo. Nenhuma chave real, transação, watcher live ou serviço público iniciado. Validação real dos provedores pendente.
 
+## Entrega 1.0.0-rc.1
+- CI final 0.9.0 main 47405725143 aprovada.
+- 76 ferramentas preservadas; sem dependências novas. Correção de liberação de slot HTTP somente após retorno do handler; paginação com primeira linha grande não anuncia cursor que não avança.
+- scripts/live-check.cjs: consultas públicas somente leitura, resultados resumidos e falhas explícitas; sem chaves, SQL, transações ou watchers. Suite representativa, não cobertura de todas as APIs.
+- scripts/check-package.cjs: npm pack --dry-run e inspeção de arquivos; pacote permanece private, sem publicação npm.
+- CI adiciona verificação de pacote, Compose e job live separado; evidências pendentes.
+- Pendentes: validação live, SQL TLS, revisão completa de aplicação e imagem, carteira externa, publicação estável. Não declarar 1.0.0 estável sem evidência.
+
 ## Próxima ação
-Validar provedores reais e Compose; revisar segurança de aplicação, compatibilidade MCP e imagem Docker antes da 1.0.0. Manter CI bloqueante e documentar limitações. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.
+Conferir CI e live da candidata; corrigir falhas e registrar evidências. Revisar segurança e promover 1.0.0 somente após validação suficiente. Manter CI bloqueante e documentar limitações. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.

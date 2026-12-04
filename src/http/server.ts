@@ -37,9 +37,10 @@ export function createHttpServer(config:HttpConfig,monitor?:Monitor){
   stamps.push(now);active++;
   void (async()=>{
    let server:ReturnType<typeof createMcp>|undefined;let released=false;
-   const release=()=>{if(released)return;released=true;active--;if(server)void server.close().catch(()=>{});};
+   const release=()=>{if(released)return;released=true;active--;};
+   const closeMcp=()=>{if(server)void server.close().catch(()=>{});};
    // Per-request SDK instance: no session state or response mixing.
-   res.once('close',release);
+   res.once('close',closeMcp);
    try{
     const body=await readBody(req);
     if(!body||typeof body!=='object'||Array.isArray(body)){reply(res,400,'Expected one JSON-RPC object');return;}
@@ -50,7 +51,7 @@ export function createHttpServer(config:HttpConfig,monitor?:Monitor){
     if(res.destroyed){await server.close();return;}
     await transport.handleRequest(req,res,body);
    }catch(e){if(e instanceof BodyError)reply(res,e.status,e.message);else reply(res,500,'MCP request failed');}
-   finally{if(res.writableEnded||res.destroyed)release();}
+   finally{release();closeMcp();}
   })();
  });
  http.maxConnections=64;http.maxRequestsPerSocket=100;

@@ -114,7 +114,16 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [ ] Validar APIs reais e configuração Compose em ambiente de usuário.
 - [ ] Revisar segurança de aplicação, TLS proxy, OAuth/multi-tenant se necessário; sem deploy público nesta entrega.
 
+## 1.0.0-rc.1 — Candidata de estabilização
+- [x] Confirmar CI final 0.9.0: run 47405725143 aprovado.
+- [x] Revisar contagem de concorrência HTTP e paginação bloqueada por orçamento.
+- [x] Suite live somente leitura, testes de regressão, manifest de pacote npm e CI Compose.
+- [x] Preservar 76 ferramentas, stdio/HTTP e política de não assinatura.
+- [ ] Confirmar CI candidata e resultados live; corrigir problemas identificados.
+- [ ] Validar REST GET real HAFSQL, SQL com TLS e cobertura restante das APIs.
+- [ ] Revisar segurança ponta a ponta e scan de imagem; publicação npm somente mediante autorização.
+
 ## Próximas versões
-- 1.0.0: estabilização e publicação.
+- 1.0.0 estável: somente após evidências e resolução de bloqueios relevantes.
 
 Escopo: preservar licença ISC e atribuições; somente leitura por padrão. Priorizar compatibilidade e testes antes de adicionar ferramentas.

@@ -24,6 +24,7 @@ jobs:
       - run: npm run build
       - run: npm test
       - run: npm run test:smoke
+      - run: npm run test:package
   dependency-audit:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -52,3 +53,35 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:3000/mcp)" = 401
           curl -fsS -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"docker-ci","version":"1"}}}' http://127.0.0.1:3000/mcp | grep -q '"serverInfo"'
           test "$(docker exec hive-mcp-ci id -u)" != 0
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose smoke and monitor volume
+        shell: bash
+        run: |
+          export HIVE_MCP_HTTP_TOKEN=$(openssl rand -hex 32)
+          export HIVE_MCP_MONITOR=1
+          trap 'docker compose down -v >/dev/null 2>&1 || true' EXIT
+          docker compose up --build -d
+          for i in {1..30}; do curl -fsS http://127.0.0.1:3000/healthz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:3000/healthz
+          curl -fsS -H "Authorization: Bearer $HIVE_MCP_HTTP_TOKEN" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' --data '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_monitor_status","arguments":{}}}' http://127.0.0.1:3000/mcp | grep -q 'enabled'
+          docker compose exec -T hive-mcp test -f /data/monitor/monitor.lock
+          docker compose restart hive-mcp
+          for i in {1..30}; do curl -fsS http://127.0.0.1:3000/healthz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:3000/healthz
+  live-read:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - run: npm run test:live

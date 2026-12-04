@@ -50,3 +50,5 @@ describe('response and provider routing',()=>{
  test('uses compact JSON before truncation',()=>{const data=Array.from({length:60},()=>({x:'abc',y:1}));expect(JSON.parse(boundedJson(data,2000))).toEqual(data);});
  test('provider choice keeps layers separate',()=>{expect(queryRoute('engine_tokens',true).provider).toBe('hive_engine');expect(queryRoute('indexed_history',false)).toMatchObject({provider:'hafsql_rest',alternative:null});expect(queryRoute('sql_table',false)).toMatchObject({enabled:false,tools:[]});});
 });
+
+test('oversized first row does not advertise a non-advancing cursor',()=>{const p=JSON.parse(boundedJson({rows:[{body:'x'.repeat(5000)}],offset:0,returned:1,nextOffset:1},2000));expect(p).toMatchObject({pageBlocked:true,returned:0,nextOffset:null});});
