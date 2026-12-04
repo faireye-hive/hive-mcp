@@ -1,7 +1,29 @@
 import { isReadMethod } from '../src/extensions/rpc';
-import { compactReplies } from '../src/extensions';
-describe('dynamic RPC policy',()=>{
- test('allows known read methods',()=>{expect(isReadMethod('condenser_api.get_accounts')).toBe(true);expect(isReadMethod('bridge.get_account_posts')).toBe(true);});
- test('denies mutations and debug methods',()=>{for(const m of ['condenser_api.broadcast_transaction','network_broadcast_api.broadcast_transaction','debug_node_api.get_json_schema','chain_api.push_transaction','network_node_api.add_node','wallet_bridge_api.get_private_key'])expect(isReadMethod(m)).toBe(false);});
- test('ranks replies by votes or date and caps output',()=>{const rows=[{author:'a',created:'2026-01-01',net_votes:5,body:'x'.repeat(2000)},{author:'b',created:'2026-01-02',net_votes:1}];expect(compactReplies(rows,'votes',1)[0].body.length).toBe(1000);expect(compactReplies(rows,'latest',1)[0].author).toBe('b');});
+import { compactReplies } from '../src/extensions/social';
+import { calculateHivePower } from '../src/extensions/accounts';
+import { safe,formatResult } from '../src/extensions/common';
+import { successJson } from '../src/utils/response';
+
+describe('read-only policy',()=>{
+ test.each(['condenser_api.get_accounts','bridge.get_account_posts','rc_api.find_rc_accounts'])('allows %s',m=>expect(isReadMethod(m)).toBe(true));
+ test.each(['condenser_api.broadcast_transaction','network_broadcast_api.broadcast_transaction','debug_node_api.get_json_schema','chain_api.push_transaction','network_node_api.add_node','wallet_bridge_api.get_private_key','unknown_api.get_data'])('blocks %s',m=>expect(isReadMethod(m)).toBe(false));
+});
+describe('Hive Power',()=>{
+ const account={vesting_shares:'1000.000000 VESTS',received_vesting_shares:'200.000000 VESTS',delegated_vesting_shares:'100.000000 VESTS'};
+ const props={total_vesting_fund_hive:'100.000 HIVE',total_vesting_shares:'10000.000000 VESTS'};
+ test('calculates owned and effective HP',()=>expect(calculateHivePower(account,props)).toEqual({ownedHivePower:10,effectiveHivePower:11}));
+ test('rejects zero ratio denominator',()=>expect(()=>calculateHivePower(account,{...props,total_vesting_shares:'0.000000 VESTS'})).toThrow());
+ test('rejects wrong asset units',()=>expect(()=>calculateHivePower(account,{...props,total_vesting_fund_hive:'100.000 HBD'})).toThrow());
+});
+describe('reply selection',()=>{
+ const rows=[{author:'alice',permlink:'a',created:'2026-01-01',net_votes:5,body:'x'.repeat(2000)},{author:'bob',permlink:'b',created:'2026-01-02',net_votes:1}];
+ test('ranks votes and bounds bodies',()=>expect(compactReplies(rows,'votes',1)[0].body.length).toBe(1000));
+ test('ranks newest first without mutating input',()=>{expect(compactReplies(rows,'latest',1)[0].author).toBe('bob');expect(rows[0].author).toBe('alice');});
+ test('drops malformed rows',()=>expect(compactReplies([null,{},...rows],'latest',5)).toHaveLength(2));
+ test('rejects invalid limits',()=>expect(()=>compactReplies(rows,'latest',0)).toThrow());
+});
+describe('response bounds',()=>{
+ test('keeps oversized results valid JSON, including escaped text',()=>{const result=successJson({body:'"\\\n'.repeat(30000)});expect(result.content[0].text.length).toBeLessThanOrEqual(24000);expect(JSON.parse(result.content[0].text).truncated).toBe(true);});
+ test('returns structured error for absent results',()=>expect(formatResult(undefined).isError).toBe(true));
+ test('captures rejected requests',async()=>expect((await safe(async()=>{throw Error('offline')})).isError).toBe(true));
 });

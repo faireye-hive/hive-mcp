@@ -16,12 +16,12 @@ export async function createPostPrompt(
         role: "user" as const,
         content: {
           type: "text" as const,
-          text: `Please create a new post on the Hive blockchain with the following details:
+          text: `Please prepare a draft for a Hive post with the following details:
 Title: ${title}
 Content: ${content}
 Tags: ${tags}
 
-When done, please provide a link to the published post.`
+Return the draft for human review. This read-only server cannot publish. Do not claim publication.`
         }
       }
     ]

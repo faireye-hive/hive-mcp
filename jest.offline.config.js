@@ -1,0 +1,7 @@
+module.exports = {
+ preset: 'ts-jest',
+ testEnvironment: 'node',
+ testMatch: ['**/tests/extensions.test.ts','**/tests/utils/response.test.ts'],
+ transform: {'^.+\\.tsx?$':['ts-jest',{tsconfig:'tsconfig.json',isolatedModules:true}]},
+ verbose: true,
+};

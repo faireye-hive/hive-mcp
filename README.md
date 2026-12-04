@@ -1,6 +1,6 @@
 # Hive MCP
 
-Experimental unified local stdio MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
+Experimental v0.2.0 unified local stdio MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
 
 ## Install
 
@@ -36,10 +36,15 @@ Read-only registered tools. Do not configure private keys. Original signing and 
 
 ```sh
 npm run build
-npx jest --config jest.config.js --runInBand tests/extensions.test.ts
+npm test
+npm run test:smoke
 ```
 
-Upstream tests are retained; review integration tests before running with any credentials. Never use real keys during testing.
+Default tests are offline and use no credentials. The smoke test starts the built MCP over stdio and verifies the tool list. Upstream tests remain available via npm run test:legacy; some call real nodes. Never use real keys during testing.
+
+## Development continuity
+
+Read [plano.md](plano.md) and [estado.md](estado.md) before changing the project. Update both as work progresses. The code is published, but test success must be confirmed in CI before declaring a stable release.
 
 ## Roadmap
 

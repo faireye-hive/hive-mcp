@@ -1,13 +1,9 @@
 import { z } from 'zod';
 import { successJson,errorResponse } from '../utils/response';
 
-export const MAX_RESPONSE_CHARS = 24000;
 export function formatResult(data:unknown){
- const encoded=JSON.stringify(data);
- if(encoded===undefined) return errorResponse('No result returned');
- if(encoded.length<=MAX_RESPONSE_CHARS) return successJson(data);
- // Preserve valid JSON; the preview is explicitly incomplete, never a full result.
- return successJson({truncated:true,originalChars:encoded.length,preview:encoded.slice(0,Math.floor(MAX_RESPONSE_CHARS/4))});
+ if(data===undefined) return errorResponse('No result returned');
+ return successJson(data);
 }
 export async function safe(fn:()=>Promise<unknown>){
  try{return formatResult(await fn());}catch(e){return errorResponse(e instanceof Error?e.message:String(e));}
