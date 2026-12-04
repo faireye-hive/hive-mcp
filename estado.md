@@ -1,32 +1,34 @@
 # Estado do projeto
 
 Atualizado: 2026-12-04
-Versão: 0.4.0 experimental (código publicado; CI nova pendente).
+Versão: 0.5.0 experimental (código publicado; CI nova pendente).
 Branch: main.
 
 ## Evidências anteriores
 - 0.2.0: GitHub Actions run 47388751616 aprovado em Node 22 e 24.
-- 0.3.0: GitHub Actions run 47390195447 aprovado nos jobs Node 22 e 24. Base ccf0764c697ed27601edc96fb1538f77b72b34be.
+- 0.3.0: run 47390195447 aprovado em Node 22 e 24.
+- 0.4.0: run 47391812850 concluído com sucesso. Base 07290d7f524923ccbb7255df61ee1a4f7ca66f01.
 - Nenhuma validação live confirmada.
 
-## Entrega 0.4.0
-- 57 ferramentas registradas (36 anteriores + 21 novas), 2 prompts.
-- Social: perfis, seguidores/seguidos, comunidades, inscritos, inscrições, feed/posts/comentários, notificações, discussões, Snaps paginados localmente.
-- Contas: saldos, savings, recompensas, power down, RC.
-- HAFSQL REST: OpenAPI dinâmico, GET apenas, caminhos e parâmetros controlados; fixture sintética para testes. URL https://rpc.mahdiyari.info/hafsql/openapi.json não pôde ser aberta pela pesquisa durante a revisão. Nenhuma rota live inventada.
-- HAFSQL PostgreSQL: opcional, psql sem shell, host/usuário/banco públicos fixos, senha via ambiente, TLS verify-full, transação READ ONLY, filtros e identificadores controlados, limites, timeout e rate limit. Sem SQL livre. Conexão não testada.
-- Referências: https://mahdiyari.gitlab.io/hafsql/ e https://developers.hive.io/apidefinitions/bridge.html.
-- Commits: e1c977128a4a692ad6f3c6cc1fc03c2994d6a21e (provedores); c2a34b76193f49c64d229d4c4d610a1c1ab6a83c (social e registro).
-- Testes offline de HAFSQL e smoke MCP atualizados; resultado da CI da 0.4.0 ainda não confirmado.
+## Entrega 0.5.0
+- 59 ferramentas MCP de leitura (57 anteriores + get_query_route e get_provider_status), 2 prompts.
+- src/extensions/router.ts: cache RPC em memória (10s, 128 entradas, 4MB serializados), coalescência, failover sequencial até 3 candidatos, cooldown e método não suportado por node.
+- src/extensions/rpc.ts: transporte limitado a 4 HTTP simultâneos, 60 tentativas/minuto, timeout de 7s por tentativa; somente métodos permitidos e endpoints fixos.
+- Hive RPC: api.hive.blog, api.deathwing.me, api.openhive.network. Hive Engine contratos: api.hive-engine.com/rpc/contracts e api.primersion.com/contracts. Blockchain Engine: endpoint único.
+- src/extensions/providers.ts: seleção por categoria de consulta e métricas locais; nenhuma consulta só para descobrir saúde.
+- src/utils/response.ts: orçamento HIVE_MCP_MAX_RESPONSE_CHARS (2000–24000, padrão 24000), compactação e truncamento com registros reais e cursor corrigido.
+- HIVE_MCP_CACHE=0 desativa armazenamento de resultados.
+- Testes offline de cache, concorrência, expiração, failover, segurança e orçamento; smoke MCP para 59 ferramentas.
+- Commits: 8a13595afb6cf64c263f77ff20ba5581b066560c (roteador), f567339e273ff4ad762256e44dcc5bbd0c40876e (registro e testes).
+- CI da 0.5.0 ainda não confirmada no momento deste registro.
 
 ## Limitações
-- Não há fallback automático entre RPC, REST e SQL. HAFSQL não substitui Hive Engine.
-- OpenAPI suporta apenas parâmetros simples GET; referências não resolvidas e outros tipos não são executados.
-- SQL limitado ao schema hafsql; requer psql e CA confiável; sem escrita, joins ou consultas livres. Consultas ainda podem ser caras; preferir filtros seletivos.
-- Seguidores/seguidos usam endpoints de compatibilidade, sujeitos a disponibilidade do node.
-- Snaps paginação local: ainda baixa replies diretas do RPC, pode atingir 2 MB; offset não é snapshot consistente. Threads aninhadas e busca ainda pendentes.
-- Endpoints fixos, sem cache persistente/failover; resposta máxima não garante 4096 tokens. Dependências herdadas ainda requerem auditoria.
-- Histórico de transferências Hive Engine e cotação de swaps continuam pendentes. Escrita desativada.
+- Cache volátil; sem garantia de frescor além do TTL local; sem medição de atraso de bloco. Nodes alternativos documentados, não testados ao vivo.
+- HAFSQL REST/SQL sem substituição automática: requer mapeamento semântico validado. get_query_route é uma recomendação por categoria, não um classificador de texto ou executor.
+- DHive legado, SQL e HTTP têm limites distintos; métricas do roteador não abrangem todas as chamadas. HAFSQL SQL continua opt-in com TLS, não testado.
+- Snaps paginação local, ainda sujeita ao limite upstream; histórico Hive Engine e cotação de swaps pendentes.
+- Limite em caracteres não equivale a tokens. Se uma linha sozinha exceder o limite, reduzir projeção; não há cache persistente.
+- Operações de escrita desativadas, dependências herdadas precisam de auditoria.
 
 ## Próxima ação
-Verificar CI 0.4.0, corrigir falhas, validar leitura de providers reais com limites. Próxima versão 0.5.0: cache, failover, orçamento de contexto, saúde de nodes e roteamento seletivo por capacidade. Consultar plano.md e AGENTS.md.
+Verificar CI 0.5.0 e corrigir falhas. Validar leitura em nodes reais. Próxima versão 0.6.0: recursos MCP, descoberta OpenRPC e HAFSQL, pesquisa bilíngue e melhor seleção de ferramentas. Consultar plano.md e AGENTS.md.

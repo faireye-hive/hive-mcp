@@ -35,13 +35,25 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] HAFSQL REST: descoberta dinâmica de GET via OpenAPI, parâmetros declarados e host fixo.
 - [x] HAFSQL PostgreSQL opcional: descoberta de tabelas/colunas e filtros estruturados somente leitura, sem SQL arbitrário.
 - [x] Testes offline e smoke, versão, README e documentação.
-- [ ] Confirmar CI da 0.4.0.
+- [x] Confirmar CI da 0.4.0: run 47391812850 aprovado.
 - [ ] Validar catálogo REST real (URL indisponível durante revisão), SQL com TLS e APIs sociais reais.
 - [ ] Melhorar paginação upstream dos Snaps, implementar fallback seletivo entre provedores após validação.
 - [ ] Histórico/indexação Hive Engine separado do HAFSQL, que é dados Hive/HAF.
 
+## 0.5.0 — Desempenho e roteamento
+- [x] Cache RPC em memória com TTL, limite por bytes/entradas e coalescência.
+- [x] Failover sequencial Hive e Hive Engine contratos; cooldown e capacidade por método.
+- [x] Limites de transporte HTTP nas extensões e métricas observadas.
+- [x] Ferramentas get_query_route e get_provider_status, sem consultas de descoberta desnecessárias.
+- [x] Orçamento de resposta configurável e paginação com cursor ajustado após truncamento.
+- [x] Testes offline, smoke atualizado e documentação.
+- [ ] Confirmar CI da 0.5.0 e validar nodes reais.
+- [ ] Integrar limites/métricas de DHive legado e SQL; cache persistente se necessário.
+- [ ] Validar equivalência de consultas HAFSQL/RPC para fallback seletivo entre protocolos; não implementar substituição genérica insegura.
+- [ ] Redundância da sidechain blockchain e validação de head lag/frescor.
+- [ ] Classificação de intenção em linguagem natural fica no cliente ou etapa futura.
+
 ## Próximas versões
-- 0.5.0: failover, cache, limites globais e métricas.
 - 0.6.0: recursos MCP, catálogo OpenRPC aprimorado e pesquisa bilíngue.
 - 0.7.0: assinatura externa e aprovação explícita; nenhuma chave privada no MCP.
 - 0.8.0: eventos e monitoramento.
