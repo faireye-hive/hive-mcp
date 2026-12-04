@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [main, 'security/**']
   pull_request:
   workflow_dispatch:
 permissions:
@@ -20,7 +20,7 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
           cache: npm
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm test
       - run: npm run test:smoke
@@ -33,6 +33,5 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - name: Runtime and full dependency audit (informational; remediation required)
+      - name: Runtime and full dependency audit (blocks high/critical runtime findings)
         run: npm run audit:deps
-        continue-on-error: true

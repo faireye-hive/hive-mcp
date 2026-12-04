@@ -19,6 +19,6 @@ export function queryRoute(topic:typeof topics[number],sql:boolean){
  }
 }
 export function registerProviderTools(server:McpServer){
- server.tool('get_provider_status','Local observed RPC metrics, cache and provider configuration; no network probes.',{},()=>safe(async()=>({rpc:rpcStatus(),transport:transportStatus(),configured:{hive:HIVE_NODES,engineContracts:ENGINE_CONTRACTS,engineBlockchain:ENGINE_BLOCKCHAIN,hafsqlRest:true,hafsqlSql:sqlEnabled()},note:'Unobserved nodes are not verified. DHive legacy and SQL metrics are separate.'})));
+ server.tool('get_provider_status','Local observed RPC metrics, cache and provider configuration; no network probes.',{},()=>safe(async()=>({rpc:rpcStatus(),transport:transportStatus(),configured:{hive:HIVE_NODES,engineContracts:ENGINE_CONTRACTS,engineBlockchain:ENGINE_BLOCKCHAIN,hafsqlRest:true,hafsqlSql:sqlEnabled()},note:'Unobserved nodes are not verified. Legacy reads share RPC metrics; SQL metrics are separate.'})));
  server.tool('get_query_route','Choose provider and relevant tools for a query category without contacting APIs.',{topic:z.enum(topics)},({topic})=>safe(async()=>queryRoute(topic,sqlEnabled())));
 }

@@ -1,7 +1,7 @@
 # Estado do projeto
 
 Atualizado: 2026-12-04
-Versão em desenvolvimento: 0.7.1 na branch security/0.7.1. Main permanece 0.7.0 até validação.
+Versão: 0.7.1 candidata validada em Node 22; promoção para main após atualização final.
 Branch de trabalho: security/0.7.1.
 
 ## Evidências anteriores
@@ -25,16 +25,16 @@ Branch de trabalho: security/0.7.1.
 
 ## Limitações e bloqueios
 - Não há adaptador de carteira real, aprovação humana implementada no cliente, registro persistente de replay, assinatura ou transmissão. A verificação local não substitui confirmação da carteira. Nenhuma transação real efetuada.
-- Dependências não atualizadas; remediação exige regenerar lockfile e validar. Não usar chaves reais nem expor serviço público antes de auditoria e revisão de segurança.
+- Dependências atualizadas na 0.7.1; auditoria candidata limpa. Não usar chaves reais nem expor serviço público antes da revisão ponta a ponta de segurança.
 - Limite de transferência por rascunho, não diário/cumulativo; não consulta saldo. Não há Hive Engine writes, custom_json arbitrário ou alteração de autoridades.
 - HAFSQL e nodes reais não validados; fallback entre protocolos, paginação upstream Snaps, referências complexas de esquemas, histórico Engine e cotação swap pendentes.
-- Cache volátil, limites DHive/SQL separados e orçamento em caracteres.
+- Cache volátil, limites SQL separados e orçamento em caracteres. Leituras antes feitas por DHive passam pelo roteador compartilhado.
 
 ## Remediação 0.7.1
 - Base main 172547f0e7307f279915e9766e2f209d8f40323e; CI 47396490491 concluída com sucesso funcional (auditoria informativa).
 - Código candidato remove DHive/dotenv, troca adaptador de leitura, elimina ferramentas de build e Babel não necessárias, fixa SDK 1.32.2 e Zod 4.6.7.
 - Testes antigos dependentes de DHive ficam preservados como referência; suíte offline e smoke continuam suportadas, com testes de compatibilidade RPC.
-- Lockfile ainda precisa ser gerado por npm; nenhuma redução de vulnerabilidade confirmada nesta etapa. Não publicar ou habilitar carteira sem validação.
+- Lockfile regenerado por npm e npm audit fix sem --force: 79845946697fd33661aba38e214525058b3e9044. Run 47397321015, job 145266200319, passou npm ci, build, 109 testes offline e 2 smoke tests em Node 22; npm audit runtime e total: 0 vulnerabilidades conhecidas. 383 entradas no lockfile; DHive ausente. CI final torna auditoria runtime bloqueante. Workflow temporário de regeneração removido.
 
 ## Próxima ação
-Confirmar CI 0.7.0, ler audit runtime, atualizar dependências e lockfile, validar. Integrar cliente confiável de carteira e replay ledger antes de habilitar qualquer escrita real. Próximo estágio do roadmap: 0.8.0 eventos/monitoramento, somente leitura. Consultar plano.md e AGENTS.md.
+Confirmar CI final da 0.7.1 em Node 22/24; validar RPCs reais e manter auditoria. Próximo estágio: 0.8.0 eventos/monitoramento somente leitura. Carteira e replay ledger continuam pendentes antes de qualquer escrita real. Consultar plano.md e AGENTS.md.

@@ -49,7 +49,8 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Testes offline, smoke atualizado e documentação.
 - [x] Revalidar CI da 0.5.0: run 47394455528 aprovado após corrigir mock.
 - [ ] Validar nodes reais.
-- [ ] Integrar limites/métricas de DHive legado e SQL; cache persistente se necessário.
+- [x] Integrar leituras herdadas ao transporte RPC (0.7.1).
+- [ ] Integrar métricas SQL e cache persistente se necessário.
 - [ ] Validar equivalência de consultas HAFSQL/RPC para fallback seletivo entre protocolos; não implementar substituição genérica insegura.
 - [ ] Redundância da sidechain blockchain e validação de head lag/frescor.
 - [ ] Classificação de intenção em linguagem natural fica no cliente ou etapa futura.
@@ -62,7 +63,7 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Busca bilíngue em OpenRPC/HAFSQL, TTL de catálogos e validação básica de parâmetros.
 - [x] Testes offline e smoke, versão e documentação.
 - [x] Confirmar CI da correção e da 0.6.0: runs 47394455528 e 47394924728 aprovados.
-- [ ] Auditar dependências (npm ci anterior: 26 vulnerabilidades, 3 críticas), priorizar runtime antes de escrita ou HTTP.
+- [x] Auditar dependências; remediação na 0.7.1.
 - [ ] Validar APIs reais, referências complexas OpenAPI/OpenRPC e seleção com prompts diversos.
 
 ## 0.7.0 — Segurança e fronteira de assinatura externa
@@ -75,8 +76,8 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Testes offline, smoke MCP e documentação.
 - [x] Confirmar testes do commit de implementação: run 47396157183 aprovado nos dois Nodes, 104 testes offline e 2 smoke tests.
 - [x] Auditoria runtime observada: run 47396351309, job 145262785745, 14 vulnerabilidades (2 críticas, 6 altas, 3 moderadas, 3 baixas); total 26. Remediação pendente.
-- [ ] Confirmar CI do commit final.
-- [ ] Corrigir dependências vulneráveis com lockfile regenerado e testes, antes de ligar carteira ou HTTP.
+- [x] Confirmar CI do commit final da 0.7.0: 47396490491 (auditoria informativa).
+- [x] Corrigir dependências vulneráveis identificadas no audit (0.7.1); manter revisão de segurança antes de ligar carteira ou HTTP.
 - [ ] Adaptador real de carteira (ex. Hive Keychain), consentimento humano em interface confiável, replay ledger e teste ponta a ponta sem fundos reais.
 - [ ] Validar leituras reais e limites/capacidades dos provedores.
 
@@ -84,9 +85,10 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Confirmar baseline da CI 0.7.0.
 - [x] Remover DHive e dependências diretas desnecessárias; migrar leituras herdadas para transporte RPC limitado.
 - [x] Migrar SDK MCP para 1.32.2 e Zod 4.6.7, adaptar schemas e manter 66 ferramentas.
-- [ ] Regenerar package-lock.json com npm; confirmar build/testes e auditoria runtime sem altas/críticas.
-- [ ] Revisar auditoria total; tornar falha runtime bloqueante na CI.
-- [ ] Publicar main somente após validar branch de remediação. Manter escrita desativada.
+- [x] Regenerar package-lock.json com npm; run 47397321015: build, 109 testes offline, 2 smoke e audit runtime 0 em Node 22.
+- [x] Auditoria total 0; tornar falha runtime bloqueante na CI.
+- [x] Validar branch de remediação em Node 22; manter escrita desativada.
+- [ ] Confirmar CI final em Node 22/24 após promoção.
 
 ## Próximas versões
 - 0.8.0: eventos e monitoramento.
