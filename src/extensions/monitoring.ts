@@ -9,15 +9,16 @@ import {interval,threshold,idSchema,specSchema} from '../monitoring/model';
 import {responseBudget} from '../utils/response';
 import {safe} from './common';
 export function monitoringEnabled(){return process.env.HIVE_MCP_MONITOR==='1';}
-export function registerMonitoringTools(server:McpServer){
+export function startMonitor():Monitor|undefined{
  let monitor:Monitor|undefined;
  if(monitoringEnabled()){
   const dir=process.env.HIVE_MCP_MONITOR_DIR||join(homedir(),'.local','state','hive-mcp','monitor');
   const store=new FileStore(dir);
   try{monitor=new Monitor(store,sample);monitor.start();}catch(e){store.close();throw e;}
-  process.once('exit',()=>monitor?.close());
-  for(const sig of ['SIGINT','SIGTERM'] as const)process.once(sig,()=>{monitor?.close();process.exit(0);});
  }
+ return monitor;
+}
+export function registerMonitoringTools(server:McpServer,monitor?:Monitor){
  const get=()=>{if(!monitor)throw Error('Monitoring disabled; operator must set HIVE_MCP_MONITOR=1');return monitor;};
  const create=(spec:unknown)=>safe(async()=>{const w=get().create(specSchema.parse(spec));return {id:w.id,spec:w.spec,createdAt:w.createdAt,nextAt:w.nextAt};});
  const account=z.string().min(3).max(16).regex(/^[a-z0-9.-]+$/);

@@ -8,8 +8,9 @@ import { registerProviderTools } from './providers';
 import { registerDiscoveryTools } from './discovery-tools';
 import { registerDraftTools } from './draft-tools';
 import { registerMonitoringTools } from './monitoring';
+import type {Monitor} from '../monitoring/monitor';
 export { compactReplies } from './social';
-export function registerExtensions(server:McpServer){
+export function registerExtensions(server:McpServer,monitor?:Monitor){
  registerOpenRpcTools(server);
  registerEngineTools(server);
  registerSocialTools(server);
@@ -18,5 +19,5 @@ export function registerExtensions(server:McpServer){
  registerProviderTools(server);
  registerDiscoveryTools(server);
  registerDraftTools(server);
- registerMonitoringTools(server);
+ registerMonitoringTools(server,monitor);
 }
