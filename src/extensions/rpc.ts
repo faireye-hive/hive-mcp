@@ -18,6 +18,7 @@ export async function request(url:string,payload?:unknown,max=2000000):Promise<s
  if(!res.ok||!res.body)throw new RpcFailure('HTTP '+res.status,res.status===429||res.status>=500||res.status===408?'retry':'terminal');
  const reader=res.body.getReader(),decoder=new TextDecoder();let size=0,text='';
  try{while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>max)throw new RpcFailure('Response too large','terminal');text+=decoder.decode(value,{stream:true});}return text+decoder.decode();}
+ catch(e){if(e instanceof RpcFailure)throw e;throw new RpcFailure('Response stream failed','retry');}
  finally{await reader.cancel().catch(()=>{});reader.releaseLock();}
  }finally{active--;}
 }

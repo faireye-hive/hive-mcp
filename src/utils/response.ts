@@ -25,11 +25,41 @@ export interface ErrorResponse {
 export type Response = SuccessResponse | ErrorResponse;
 
 // Bound legacy responses too. Keep JSON valid when the payload is too large.
-function boundedJson(data:unknown):string {
- const json=JSON.stringify(data,null,2);
- if(json===undefined)return 'null';
- if(json.length<=24000)return json;
- return JSON.stringify({truncated:true,originalChars:json.length,preview:json.slice(0,3500)});
+export function responseBudget(){
+ const n=Number(process.env.HIVE_MCP_MAX_RESPONSE_CHARS||24000);
+ return Number.isInteger(n)&&n>=2000&&n<=24000?n:24000;
+}
+export function boundedJson(data:unknown,budget=responseBudget()):string {
+ const pretty=JSON.stringify(data,null,2);
+ if(pretty===undefined)return 'null';
+ if(pretty.length<=budget)return pretty;
+ const compact=JSON.stringify(data);
+ if(compact.length<=budget)return compact;
+ // Keep actual rows and a usable cursor rather than a broken JSON excerpt.
+ if(Array.isArray(data)) {
+  const rows:unknown[]=[];
+  for(const row of data){
+   const trial=JSON.stringify({truncated:true,originalRows:data.length,rows:[...rows,row]});
+   if(trial.length>budget)break;rows.push(row);
+  }
+  return JSON.stringify({truncated:true,originalRows:data.length,rows});
+ }
+ if(data&&typeof data==='object'){
+  const obj=data as Record<string,unknown>;
+  const field=['rows','replies','notifications'].find(k=>Array.isArray(obj[k]));
+  if(field){
+   const source=obj[field] as unknown[],rows:unknown[]=[];
+   const meta={...obj,truncated:true,originalReturned:source.length};
+   const envelope=(selected:unknown[])=>({...meta,[field]:selected,returned:selected.length,...(typeof obj.offset==='number'&&selected.length<source.length?{nextOffset:obj.offset+selected.length}:{})});
+   if(JSON.stringify(envelope([])).length<=budget){
+    for(const row of source){if(JSON.stringify(envelope([...rows,row])).length>budget)break;rows.push(row);}
+    return JSON.stringify(envelope(rows));
+   }
+  }
+ }
+ let preview=compact.slice(0,Math.floor(budget/4));
+ while(JSON.stringify({truncated:true,originalChars:compact.length,preview}).length>budget)preview=preview.slice(0,Math.floor(preview.length/2));
+ return JSON.stringify({truncated:true,originalChars:compact.length,preview});
 }
 
 // Create a successful JSON response
@@ -51,7 +81,7 @@ export function successText(text: string): Response {
     content: [
       {
         type: 'text',
-        text,
+        text: text.length<=responseBudget()?text:text.slice(0,responseBudget()-20)+'\n[truncated]',
       },
     ],
   };
@@ -63,7 +93,7 @@ export function errorResponse(message: string): Response {
     content: [
       {
         type: 'text',
-        text: message,
+        text: message.slice(0,responseBudget()),
       },
     ],
     isError: true,

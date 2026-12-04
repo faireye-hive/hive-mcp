@@ -41,6 +41,6 @@ describe('mocked HTTP transport',()=>{
  });
  test('propagates JSON-RPC errors',async()=>{
   jest.spyOn(globalThis,'fetch').mockResolvedValue(new Response(JSON.stringify({error:{code:-32601,message:'Method not found'}})));
-  await expect(rpc('https://api.hive.blog/','missing',[])).rejects.toThrow('Method not found');
+  await expect(rpc('https://api.hive.blog/','condenser_api.get_nonexistent_test_method',[])).rejects.toThrow('Method not found');
  });
 });

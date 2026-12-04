@@ -4,6 +4,7 @@ import { registerEngineTools } from './engine';
 import { registerSocialTools } from './social';
 import { registerAccountTools } from './accounts';
 import { registerHafsqlTools } from './hafsql';
+import { registerProviderTools } from './providers';
 export { compactReplies } from './social';
 export function registerExtensions(server:McpServer){
  registerOpenRpcTools(server);
@@ -11,4 +12,5 @@ export function registerExtensions(server:McpServer){
  registerSocialTools(server);
  registerAccountTools(server);
  registerHafsqlTools(server);
+ registerProviderTools(server);
 }

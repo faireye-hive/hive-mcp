@@ -28,9 +28,11 @@ export class ReadRouter {
  }
  async read(urls:readonly string[],method:string,params:unknown){
   const key=this.key(urls,method,params);
+  if(Buffer.byteLength(key)>64000)throw new RpcFailure('Request too large','terminal');
   const e=this.cache.get(key);
   if(e&&e.expires>this.now()){this.hits++;this.cache.delete(key);this.cache.set(key,e);return JSON.parse(e.text);}
   this.remove(key);const existing=this.pending.get(key);if(existing){this.coalesced++;return JSON.parse(await existing);}
+  if(this.pending.size>=32)throw new RpcFailure('RPC concurrency limit exceeded','terminal');
   this.misses++;
   const job=this.execute(urls,method,params).then(value=>{const text=JSON.stringify(value);if(text===undefined)throw new RpcFailure('Missing RPC result','terminal');this.store(key,text);return text;}).finally(()=>this.pending.delete(key));
   this.pending.set(key,job);return JSON.parse(await job);
