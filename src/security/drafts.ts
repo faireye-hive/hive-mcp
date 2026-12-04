@@ -49,7 +49,7 @@ export function createDraft(kind:Kind,input:unknown,policy:DraftPolicy,now=Date.
 }
 // External clients can revalidate the exact operation against their own trusted policy.
 export function verifyDraft(envelope:unknown,policy:DraftPolicy,now=Date.now()){
- const e=z.object({status:z.literal('draft_only'),requiresExternalApproval:z.literal(true),signed:z.literal(false),broadcast:z.literal(false),sha256:z.string().regex(/^[a-f0-9]{64}$/),payload:z.object({format:z.literal('hive-mcp-draft-v1'),id:z.string().uuid(),chain:z.literal('hive-mainnet'),kind:z.enum(kinds),account,authority:z.enum(['posting','active']),createdAt:z.string().datetime(),expiresAt:z.string().datetime(),operations:z.array(z.tuple([z.string(),z.record(z.unknown())])).length(1)}).strict()}).strict().parse(envelope);
+ const e=z.object({status:z.literal('draft_only'),requiresExternalApproval:z.literal(true),signed:z.literal(false),broadcast:z.literal(false),sha256:z.string().regex(/^[a-f0-9]{64}$/),payload:z.object({format:z.literal('hive-mcp-draft-v1'),id:z.string().uuid(),chain:z.literal('hive-mainnet'),kind:z.enum(kinds),account,authority:z.enum(['posting','active']),createdAt:z.string().datetime(),expiresAt:z.string().datetime(),operations:z.array(z.tuple([z.string(),z.record(z.string(),z.unknown())])).length(1)}).strict()}).strict().parse(envelope);
  const p=e.payload;const start=Date.parse(p.createdAt),end=Date.parse(p.expiresAt);
  if(start>now||end<=now||end-start!==300000)throw Error('Draft expired or invalid timestamp');
  if(p.account!==policy.actor||digest(p)!==e.sha256)throw Error('Draft integrity or account mismatch');

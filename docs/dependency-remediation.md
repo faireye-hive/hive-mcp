@@ -1,0 +1,3 @@
+# 0.7.1 dependency remediation
+
+Baseline CI 0.7.0: 14 runtime findings (2 critical, 6 high, 3 moderate, 3 low), 26 overall. Replace the DHive read adapter with the existing bounded read-only RPC stack; remove direct DHive, dotenv, unused Babel presets, ts-node, rimraf and shx. Pin SDK 1.32.2 and Zod 4.6.7, and regenerate the lockfile using npm, not a manually edited dependency tree. Keep legacy source for provenance only; the old DHive-dependent suites are no longer supported. Use offline adapter tests and MCP smoke tests instead. No live wallet or signing. Do not publish a clean-audit claim without observing a fresh audit.

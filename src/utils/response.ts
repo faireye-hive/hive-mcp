@@ -1,5 +1,4 @@
 // Utilities for formatting consistent responses
-import { RequestHandlerExtra } from '@modelcontextprotocol/sdk/shared/protocol';
 
 // Update the Response interface to include index signature
 export interface SuccessResponse {
@@ -103,8 +102,8 @@ export function errorResponse(message: string): Response {
 // Wrapper to adapt tool handlers to MCP SDK format
 export function adaptHandler<T>(
   handler: (params: T) => Promise<Response>
-): (params: T, extra: RequestHandlerExtra) => Promise<Response> {
-  return async (params: T, extra: RequestHandlerExtra): Promise<Response> => {
+): (params: T) => Promise<Response> {
+  return async (params: T): Promise<Response> => {
     return await handler(params);
   };
 }

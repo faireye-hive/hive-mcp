@@ -8,7 +8,7 @@ const value=z.union([z.string().max(500),z.number().finite(),z.boolean()]);
 export function registerHafsqlTools(server:McpServer){
  server.tool('hafsql_list_endpoints','Discover documented HAFSQL REST GET endpoints. Availability depends on provider.',{query:z.string().max(100).default(''),limit:z.number().int().min(1).max(50).default(20)},({query,limit})=>safe(async()=>listHafEndpoints(await hafSpec(),query,limit)));
  server.tool('hafsql_get_endpoint','Read declared GET parameters for a HAFSQL REST endpoint.',{path:z.string().max(200)},({path})=>safe(async()=>hafEndpoint(await hafSpec(),path)));
- server.tool('hafsql_rest_get','Call a documented HAFSQL GET endpoint only; no arbitrary URLs.',{path:z.string().max(200),params:z.record(value).default({})},({path,params})=>safe(()=>hafGet(path,params)));
+ server.tool('hafsql_rest_get','Call a documented HAFSQL GET endpoint only; no arbitrary URLs.',{path:z.string().max(200),params:z.record(z.string(),value).default({})},({path,params})=>safe(()=>hafGet(path,params)));
  server.tool('hafsql_sql_status','Check whether optional read-only SQL configuration is enabled (not a connection test).',{},()=>safe(async()=>({enabled:sqlEnabled(),requires:'psql, HAFSQL_SQL_ENABLED=1, HAFSQL_SQL_PASSWORD, trusted TLS CA'})));
  server.tool('hafsql_list_tables','List available tables and views in hafsql schema (optional SQL).',{},()=>safe(listHafTables));
  server.tool('hafsql_describe_table','Discover column names and types in hafsql schema.',{table:field},({table})=>safe(()=>describeHafTable(table)));

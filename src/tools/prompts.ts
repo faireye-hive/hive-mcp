@@ -1,10 +1,8 @@
 // src/tools/prompts.ts
-import { RequestHandlerExtra } from '@modelcontextprotocol/sdk/shared/protocol';
 
 // Handler for the create-post prompt
 export async function createPostPrompt(
-  params: { title: string; content: string; tags?: string }, 
-  _extra: RequestHandlerExtra
+  params: { title: string; content: string; tags?: string }
 ) {
   const title = params.title || "[Title]";
   const content = params.content || "[Content]";

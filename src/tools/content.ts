@@ -3,7 +3,6 @@ import client from '../config/client';
 import { Response } from '../utils/response';
 import { handleError } from '../utils/error';
 import { successJson, errorResponse } from '../utils/response';
-import { DiscussionQueryCategory } from '@hiveio/dhive';
 
 // Get a specific post by author and permlink
 export async function getPostContent(
@@ -26,7 +25,7 @@ export async function getPostContent(
       created: content.created,
       last_update: content.last_update,
       category: content.category,
-      tags: content.json_metadata ? JSON.parse(content.json_metadata).tags || [] : [],
+      tags: safeTags(content.json_metadata),
       url: `https://hive.blog/@${params.author}/${params.permlink}`,
     });
   } catch (error) {
@@ -44,7 +43,7 @@ export async function getPostsByTag(
 ): Promise<Response> {
   try {
     const posts = await client.database.getDiscussions(
-      params.category as DiscussionQueryCategory, 
+      params.category, 
       {
         tag: params.tag,
         limit: params.limit,
@@ -78,7 +77,7 @@ export async function getPostsByUser(
   try {
     // For blog and feed queries, the username is provided as the tag parameter
     const posts = await client.database.getDiscussions(
-      params.category as DiscussionQueryCategory, 
+      params.category, 
       {
         tag: params.username,
         limit: params.limit,
@@ -100,3 +99,5 @@ export async function getPostsByUser(
     return errorResponse(handleError(error, 'get_posts_by_user'));
   }
 }
+
+function safeTags(raw:unknown):unknown[]{try{const value=typeof raw==='string'?JSON.parse(raw):raw;return Array.isArray(value?.tags)?value.tags.filter((t:unknown)=>typeof t==='string').slice(0,30):[];}catch{return [];}}

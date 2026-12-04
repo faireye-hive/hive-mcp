@@ -13,7 +13,7 @@ export * from './common';
 
 // Helper function to extract the shape from a ZodObject
 function getZodShape<T extends z.ZodRawShape>(schema: z.ZodObject<T>) {
-  return schema._def.shape();
+  return schema.shape;
 }
 
 // Prompt schemas

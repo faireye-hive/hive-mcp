@@ -15,7 +15,7 @@ export const tagsSchema = z
           try {
             const parsed = JSON.parse(val);
             if (Array.isArray(parsed)) {
-              return parsed;
+              return parsed.filter((item:unknown):item is string=>typeof item==='string');
             }
           } catch (e) {
             // Failed to parse as JSON, continue to other methods
@@ -59,7 +59,7 @@ export const operationFilterSchema = z
           try {
             const parsed = JSON.parse(val);
             if (Array.isArray(parsed)) {
-              return parsed;
+              return parsed.filter((item:unknown):item is string=>typeof item==='string');
             }
           } catch (e) {
             // Failed to parse as JSON, continue to other methods
