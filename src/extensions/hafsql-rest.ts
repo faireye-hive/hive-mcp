@@ -1,12 +1,14 @@
 import { readFile } from 'node:fs/promises';
 import { request } from './rpc';
+import { rank } from './discovery';
 const BASE='https://rpc.mahdiyari.info/hafsql';
 type Param={name:string;in:string;required?:boolean;schema?:{type?:string;enum?:unknown[]}};
 type Op={summary?:string;description?:string;parameters?:Param[]};
-type Spec={paths:Record<string,{get?:Op;parameters?:Param[]}>};
+type Spec={paths:Record<string,{get?:Op;parameters?:Param[]}>;components?:{parameters?:Record<string,Param>;schemas?:Record<string,unknown>}};
 let cache:Promise<Spec>|undefined;
+let expires=0;
 export async function hafSpec(){
- if(!cache)cache=(async()=>{const raw=process.env.HAFSQL_OPENAPI_PATH?await readFile(process.env.HAFSQL_OPENAPI_PATH,'utf8'):await request(BASE+'/openapi.json',undefined,10000000);if(raw.length>10000000)throw Error('OpenAPI too large');const spec=JSON.parse(raw);if(!spec.paths||typeof spec.paths!=='object'||Array.isArray(spec.paths))throw Error('Invalid HAFSQL OpenAPI');return spec as Spec;})().catch(e=>{cache=undefined;throw e;});
+ if(!cache||Date.now()>=expires){expires=Date.now()+300000;cache=(async()=>{const raw=process.env.HAFSQL_OPENAPI_PATH?await readFile(process.env.HAFSQL_OPENAPI_PATH,'utf8'):await request(BASE+'/openapi.json',undefined,10000000);if(raw.length>10000000)throw Error('OpenAPI too large');const spec=JSON.parse(raw);if(!spec.paths||typeof spec.paths!=='object'||Array.isArray(spec.paths))throw Error('Invalid HAFSQL OpenAPI');return spec as Spec;})().catch(e=>{cache=undefined;throw e;});}
  return cache;
 }
 function safePath(path:string){return /^\/[A-Za-z0-9_{}\-/]+$/.test(path)&&!path.includes('//')&&!path.includes('..');}
@@ -17,8 +19,8 @@ function parameters(spec:Spec,path:string){
  return [...merged.values()];
 }
 export function listHafEndpoints(spec:Spec,query:string,limit:number){
- const q=query.toLowerCase();
- return Object.entries(spec.paths).filter(([path,item])=>safePath(path)&&item.get&&[path,item.get.summary,item.get.description].join(' ').toLowerCase().includes(q)).slice(0,limit).map(([path,item])=>({path,summary:(item.get?.summary||'').slice(0,180)}));
+ const candidates=Object.entries(spec.paths).filter(([path,item])=>safePath(path)&&item.get);
+ return rank(candidates,query,([path,item])=>[path,item.get?.summary,item.get?.description].join(' '),limit).map(({item:[path,item]})=>({path,summary:(item.get?.summary||'').slice(0,180)}));
 }
 export function hafEndpoint(spec:Spec,path:string){return {path,summary:spec.paths[path]?.get?.summary,parameters:parameters(spec,path)};}
 export function hafUrl(spec:Spec,path:string,args:Record<string,string|number|boolean>){

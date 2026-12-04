@@ -5,6 +5,7 @@ export const ENGINE='https://api.hive-engine.com/rpc/contracts';
 export const DOC='https://developers.hive.io';
 type Method={name:string;summary?:string;description?:string;paramStructure?:string;params?:unknown;result?:unknown;examples?:unknown[]};
 let catalog:Promise<Method[]>|undefined;
+let catalogExpires=0;
 let stamps:number[]=[];
 let active=0;
 export function transportStatus(){return {active,requestsLastMinute:stamps.filter(t=>Date.now()-t<60000).length,maxConcurrent:4,maxPerMinute:60};}
@@ -23,7 +24,7 @@ export async function request(url:string,payload?:unknown,max=2000000):Promise<s
  }finally{active--;}
 }
 export async function methods(){
- if(!catalog)catalog=(async()=>{const raw=process.env.HIVE_OPENRPC_PATH?await readFile(process.env.HIVE_OPENRPC_PATH,'utf8'):await request(DOC+'/openrpc.json',undefined,20000000);const data=JSON.parse(raw);if(!Array.isArray(data.methods))throw Error('Invalid catalog');return data.methods.filter((m:Method)=>typeof m?.name==='string') as Method[];})().catch(e=>{catalog=undefined;throw e;});
+ if(!catalog||Date.now()>=catalogExpires){catalogExpires=Date.now()+300000;catalog=(async()=>{const raw=process.env.HIVE_OPENRPC_PATH?await readFile(process.env.HIVE_OPENRPC_PATH,'utf8'):await request(DOC+'/openrpc.json',undefined,20000000);if(raw.length>20000000)throw Error('OpenRPC catalog too large');const data=JSON.parse(raw);if(!Array.isArray(data.methods))throw Error('Invalid catalog');return data.methods.filter((m:Method)=>typeof m?.name==='string') as Method[];})().catch(e=>{catalog=undefined;throw e;});}
  return catalog;
 }
 export function isReadMethod(name:string){
