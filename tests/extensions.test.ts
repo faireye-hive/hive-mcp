@@ -40,7 +40,7 @@ describe('mocked HTTP transport',()=>{
   await expect(request('https://developers.hive.io/',undefined,10)).rejects.toThrow('Response too large');
  });
  test('propagates JSON-RPC errors',async()=>{
-  jest.spyOn(globalThis,'fetch').mockResolvedValue(new Response(JSON.stringify({error:{code:-32601,message:'Method not found'}})));
+  jest.spyOn(globalThis,'fetch').mockImplementation(async()=>new Response(JSON.stringify({error:{code:-32601,message:'Method not found'}})));
   await expect(rpc('https://api.hive.blog/','condenser_api.get_nonexistent_test_method',[])).rejects.toThrow('Method not found');
  });
 });

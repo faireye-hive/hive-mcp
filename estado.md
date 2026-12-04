@@ -20,7 +20,8 @@ Branch: main.
 - HIVE_MCP_CACHE=0 desativa armazenamento de resultados.
 - Testes offline de cache, concorrência, expiração, failover, segurança e orçamento; smoke MCP para 59 ferramentas.
 - Commits: 8a13595afb6cf64c263f77ff20ba5581b066560c (roteador), f567339e273ff4ad762256e44dcc5bbd0c40876e (registro e testes).
-- CI da 0.5.0 ainda não confirmada no momento deste registro.
+- CI 47393888471: build Node 22 aprovado, 72/73 testes aprovados; mock de erro RPC reutilizava Response consumida no failover. Node 24 cancelado pela matriz. Corrigido mock para criar nova Response por chamada; revalidação pendente.
+- npm ci reportou 26 vulnerabilidades (5 baixas, 5 moderadas, 13 altas, 3 críticas); impacto em runtime ainda não triado. Não expor serviço publicamente antes de auditoria.
 
 ## Limitações
 - Cache volátil; sem garantia de frescor além do TTL local; sem medição de atraso de bloco. Nodes alternativos documentados, não testados ao vivo.

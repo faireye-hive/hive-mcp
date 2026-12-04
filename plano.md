@@ -47,7 +47,7 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Ferramentas get_query_route e get_provider_status, sem consultas de descoberta desnecessárias.
 - [x] Orçamento de resposta configurável e paginação com cursor ajustado após truncamento.
 - [x] Testes offline, smoke atualizado e documentação.
-- [ ] Confirmar CI da 0.5.0 e validar nodes reais.
+- [ ] Revalidar CI da 0.5.0: run 47393888471 falhou (72/73 testes); mock HTTP corrigido. Validar nodes reais.
 - [ ] Integrar limites/métricas de DHive legado e SQL; cache persistente se necessário.
 - [ ] Validar equivalência de consultas HAFSQL/RPC para fallback seletivo entre protocolos; não implementar substituição genérica insegura.
 - [ ] Redundância da sidechain blockchain e validação de head lag/frescor.
