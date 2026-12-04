@@ -110,7 +110,7 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Bloquear rascunhos e SQL no modo remoto; sem chaves, assinatura ou broadcast.
 - [x] Docker multi-stage, usuário não root, Compose loopback e volume.
 - [x] Smoke HTTP, testes de rejeição, CI container e documentação.
-- [ ] Confirmar CI 0.9.0 e auditoria; validar Docker e APIs reais.
+- [ ] Confirmar CI 0.9.0 e auditoria; corrigida falha de compilação intermediária 47405116699. Validar Docker e APIs reais.
 - [ ] Revisar segurança de aplicação, TLS proxy, OAuth/multi-tenant se necessário; sem deploy público nesta entrega.
 
 ## Próximas versões

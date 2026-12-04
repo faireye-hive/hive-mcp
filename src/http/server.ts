@@ -20,7 +20,7 @@ async function readBody(req:IncomingMessage){
 }
 export function createHttpServer(config:HttpConfig,monitor?:Monitor){
  let active=0;let stamps:number[]=[];
- const http=createServer({maxHeaderSize:8192,requestTimeout:15000,headersTimeout:10000,keepAliveTimeout:5000},(req,res)=>{
+ const http=createServer({maxHeaderSize:8192,requestTimeout:15000,keepAliveTimeout:5000},(req,res)=>{
   res.setHeader('cache-control','no-store');res.setHeader('x-content-type-options','nosniff');
   res.setHeader('referrer-policy','no-referrer');
   if(!config.hosts.has((req.headers.host||'').toLowerCase())){req.resume();reply(res,403,'Invalid Host');return;}
@@ -54,6 +54,8 @@ export function createHttpServer(config:HttpConfig,monitor?:Monitor){
   })();
  });
  http.maxConnections=64;http.maxRequestsPerSocket=100;
- http.setTimeout(45000,socket=>socket.destroy());
+ http.headersTimeout=10000;
+ http.setTimeout(45000);
+ http.on('timeout',socket=>socket.destroy());
  return http;
 }
