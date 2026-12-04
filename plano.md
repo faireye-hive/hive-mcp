@@ -73,7 +73,9 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Recusar variáveis de chaves privadas no startup e excluir código legado de assinatura do build.
 - [x] Criar auditoria separada de dependências runtime e totais e documentar resultados anteriores.
 - [x] Testes offline, smoke MCP e documentação.
-- [ ] Confirmar CI 0.7.0 e resultados do audit runtime.
+- [x] Confirmar testes do commit de implementação: run 47396157183 aprovado nos dois Nodes, 104 testes offline e 2 smoke tests.
+- [x] Auditoria runtime observada: run 47396351309, job 145262785745, 14 vulnerabilidades (2 críticas, 6 altas, 3 moderadas, 3 baixas); total 26. Remediação pendente.
+- [ ] Confirmar CI do commit final.
 - [ ] Corrigir dependências vulneráveis com lockfile regenerado e testes, antes de ligar carteira ou HTTP.
 - [ ] Adaptador real de carteira (ex. Hive Keychain), consentimento humano em interface confiável, replay ledger e teste ponta a ponta sem fundos reais.
 - [ ] Validar leituras reais e limites/capacidades dos provedores.

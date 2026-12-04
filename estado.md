@@ -1,7 +1,7 @@
 # Estado do projeto
 
 Atualizado: 2026-12-04
-Versão: 0.7.0 experimental (código publicado; CI nova pendente).
+Versão: 0.7.0 experimental (código publicado; implementação testada; auditoria exige remediação).
 Branch: main.
 
 ## Evidências anteriores
@@ -19,7 +19,9 @@ Branch: main.
 - Catálogo bilíngue sugere rascunhos apenas se escopo permitido. Testes de integridade, expiração, destinatários, quantias, política e smoke com opt-in.
 - scripts/audit-dependencies.cjs: npm audit separado runtime/all, com status não zero para runtime high/critical ou indisponibilidade; script e CI informativos enquanto remediação pendente.
 - Commits: 93b9308fa7b08a05ce04ae194424b3144baf972e (política e drafts), 6e21f6a5fb1e1b19b18434bb0c767a4bc2a81079 (registro, verificação e testes).
-- CI 0.7.0 ainda não confirmada.
+- CI do commit de implementação 6e21f6a5fb1e1b19b18434bb0c767a4bc2a81079: run 47396157183 aprovado em Node 22/24, build, 104 testes offline e 2 smoke tests.
+- Auditoria run 47396351309, job 145262785745: runtime 14 vulnerabilidades (2 críticas, 6 altas, 3 moderadas, 3 baixas); total 26 (3 críticas, 13 altas, 5 moderadas, 5 baixas). A auditoria retornou código 1, mas job é informativo (continue-on-error). Críticas runtime: proxy-addr e sha.js; diretas altas: @modelcontextprotocol/sdk e zod; dhive e dependências elliptic/secp256k1 reportadas sem correção automática. Priorizar atualização compatível do SDK, migração Zod e revisão/substituição de DHive; não usar npm audit fix --force sem testes. Não houve alteração de versões de dependências.
+- CI do commit final de configuração ainda em execução no momento desta revisão.
 
 ## Limitações e bloqueios
 - Não há adaptador de carteira real, aprovação humana implementada no cliente, registro persistente de replay, assinatura ou transmissão. A verificação local não substitui confirmação da carteira. Nenhuma transação real efetuada.
