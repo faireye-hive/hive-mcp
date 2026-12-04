@@ -80,6 +80,14 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [ ] Adaptador real de carteira (ex. Hive Keychain), consentimento humano em interface confiável, replay ledger e teste ponta a ponta sem fundos reais.
 - [ ] Validar leituras reais e limites/capacidades dos provedores.
 
+## 0.7.1 — Remediação de dependências
+- [x] Confirmar baseline da CI 0.7.0.
+- [x] Remover DHive e dependências diretas desnecessárias; migrar leituras herdadas para transporte RPC limitado.
+- [x] Migrar SDK MCP para 1.32.2 e Zod 4.6.7, adaptar schemas e manter 66 ferramentas.
+- [ ] Regenerar package-lock.json com npm; confirmar build/testes e auditoria runtime sem altas/críticas.
+- [ ] Revisar auditoria total; tornar falha runtime bloqueante na CI.
+- [ ] Publicar main somente após validar branch de remediação. Manter escrita desativada.
+
 ## Próximas versões
 - 0.8.0: eventos e monitoramento.
 - 0.9.0: transporte HTTP autenticado, Docker e documentação.

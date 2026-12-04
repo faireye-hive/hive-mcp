@@ -1,8 +1,8 @@
 # Estado do projeto
 
 Atualizado: 2026-12-04
-Versão: 0.7.0 experimental (código publicado; implementação testada; auditoria exige remediação).
-Branch: main.
+Versão em desenvolvimento: 0.7.1 na branch security/0.7.1. Main permanece 0.7.0 até validação.
+Branch de trabalho: security/0.7.1.
 
 ## Evidências anteriores
 - 0.2.0, 0.3.0, 0.4.0: CI aprovado nos runs 47388751616, 47390195447 e 47391812850.
@@ -29,6 +29,12 @@ Branch: main.
 - Limite de transferência por rascunho, não diário/cumulativo; não consulta saldo. Não há Hive Engine writes, custom_json arbitrário ou alteração de autoridades.
 - HAFSQL e nodes reais não validados; fallback entre protocolos, paginação upstream Snaps, referências complexas de esquemas, histórico Engine e cotação swap pendentes.
 - Cache volátil, limites DHive/SQL separados e orçamento em caracteres.
+
+## Remediação 0.7.1
+- Base main 172547f0e7307f279915e9766e2f209d8f40323e; CI 47396490491 concluída com sucesso funcional (auditoria informativa).
+- Código candidato remove DHive/dotenv, troca adaptador de leitura, elimina ferramentas de build e Babel não necessárias, fixa SDK 1.32.2 e Zod 4.6.7.
+- Testes antigos dependentes de DHive ficam preservados como referência; suíte offline e smoke continuam suportadas, com testes de compatibilidade RPC.
+- Lockfile ainda precisa ser gerado por npm; nenhuma redução de vulnerabilidade confirmada nesta etapa. Não publicar ou habilitar carteira sem validação.
 
 ## Próxima ação
 Confirmar CI 0.7.0, ler audit runtime, atualizar dependências e lockfile, validar. Integrar cliente confiável de carteira e replay ledger antes de habilitar qualquer escrita real. Próximo estágio do roadmap: 0.8.0 eventos/monitoramento, somente leitura. Consultar plano.md e AGENTS.md.

@@ -1,0 +1,11 @@
+import client from '../src/config/client';
+import {rpc,NODE} from '../src/extensions/rpc';
+import {getPostContent} from '../src/tools/content';
+jest.mock('../src/extensions/rpc',()=>({NODE:'https://api.hive.blog/',rpc:jest.fn()}));
+const mock=rpc as jest.Mock;
+beforeEach(()=>mock.mockReset());
+test('accounts use shared read transport',async()=>{mock.mockResolvedValue([{name:'alice'}]);expect(await client.database.getAccounts(['alice'])).toEqual([{name:'alice'}]);expect(mock).toHaveBeenCalledWith(NODE,'condenser_api.get_accounts',[['alice']]);});
+test('history, delegation and discussion wire shapes',async()=>{mock.mockResolvedValue([]);await client.database.getAccountHistory('alice',-1,10);await client.database.getVestingDelegations('alice','',10);await client.database.getDiscussions('feed',{tag:'alice',limit:10});expect(mock.mock.calls).toEqual([[NODE,'condenser_api.get_account_history',['alice',-1,10]],[NODE,'condenser_api.get_vesting_delegations',['alice','',10]],[NODE,'condenser_api.get_discussions_by_feed',[{tag:'alice',limit:10}]]]);});
+test('arbitrary compatibility method rejected',()=>expect(()=>client.database.call('broadcast_transaction',[])).toThrow());
+test('malformed post metadata does not break reading',async()=>{mock.mockResolvedValue({author:'alice',title:'Title',body:'Body',json_metadata:'broken'});const result=await getPostContent({author:'alice',permlink:'test'});expect(result.isError).toBeUndefined();expect(JSON.parse(result.content[0].text).tags).toEqual([]);});
+test('wrong result shape rejected',async()=>{mock.mockResolvedValue(null);await expect(client.database.getAccounts(['alice'])).rejects.toThrow('Unexpected array');});

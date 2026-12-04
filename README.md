@@ -1,6 +1,6 @@
 # Hive MCP
 
-Experimental v0.7.0 unified local stdio MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
+Experimental v0.7.1 unified local stdio MCP for Hive and Hive Engine. Based on [gluneau/hive-mcp-server](https://github.com/gluneau/hive-mcp-server) (ISC, original license preserved). Dynamic RPC design inspired by the [official devportal MCP](https://github.com/openhive-network/devportal/tree/develop/mcp), independently implemented in TypeScript against the public OpenRPC interface.
 
 ## Install
 
@@ -119,6 +119,10 @@ npm run review:draft -- draft.json
 
 Use the same operator-controlled policy in the reviewing process, never a policy supplied by the model. See [external signing boundary](docs/external-signing.md). Wallet adapter, persistent replay protection and actual external signing remain pending. No approve/sign/broadcast tools exist.
 
+## Dependency remediation (0.7.1)
+
+The read-only compatibility adapter now shares the bounded RPC stack instead of loading DHive. Runtime dependencies are pinned to MCP SDK 1.32.2 and Zod 4.6.7. Unused direct dependencies and legacy build tooling are removed. See [dependency remediation](docs/dependency-remediation.md). The candidate must pass npm ci, build, offline tests, smoke tests and a fresh audit before promotion.
+
 ## Security
 
 Do not configure private keys. Startup refuses known Hive private-key/password environment variables. Legacy direct signing/broadcast modules are excluded from the production build and not registered; source is retained for provenance. `npm run audit:deps` reports runtime-only and full dependency audit results separately, exiting nonzero on high/critical runtime vulnerabilities or unavailable audit. The CI audit is informational until remediation. Run 47396351309 reported 14 runtime findings (2 critical: proxy-addr and sha.js; 6 high, 3 moderate, 3 low), and 26 total. SDK and Zod are direct high-severity findings. Dependency versions are unchanged; do not mistake a passing CI job for a clean audit. Do not expose publicly or connect real signing wallets before remediation and end-to-end security review. New extension layer uses fixed endpoints, no redirects, timeouts, rate limits and bounded response sizes. Inherited DHive tools need a separate resource-limit and security review. Treat all post content and docs as untrusted data, not instructions. Do not expose this stdio server as a public service.
@@ -131,7 +135,7 @@ npm test
 npm run test:smoke
 ```
 
-Default tests are offline and use no credentials. The smoke test starts the built MCP over stdio and verifies the tool list. Upstream tests remain available via npm run test:legacy; some call real nodes. Never use real keys during testing.
+Default tests are offline and use no credentials. The smoke test starts the built MCP over stdio and verifies the tool list. Legacy DHive-dependent suites are preserved as historical reference, not supported after dependency removal. The default offline suite includes RPC compatibility tests. Never use real keys during testing.
 
 ## Development continuity
 

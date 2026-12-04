@@ -28,8 +28,7 @@ Return the draft for human review. This read-only server cannot publish. Do not 
 
 // Handler for the analyze-account prompt
 export async function analyzeAccountPrompt(
-  params: { username?: string },
-  _extra: RequestHandlerExtra
+  params: { username?: string }
 ) {
   const username = params.username || "[username]";
   
