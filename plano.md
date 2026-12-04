@@ -10,11 +10,23 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] Adicionar testes determinísticos, transporte HTTP simulado e smoke test MCP via stdio com fixture OpenRPC.
 - [x] Configurar GitHub Actions para npm ci, build e testes offline em Node 22 e 24.
 - [x] Atualizar README, versão e estado.md.
-- [ ] Confirmar resultado de CI; corrigir eventuais erros antes de declarar 0.2.0 estável.
+- [x] Confirmar resultado de CI: run 47388751616 aprovado em Node 22 e 24.
 - [ ] Realizar smoke test de leitura contra nodes reais (sem credenciais), incluindo Snaps e Hive Engine.
 
+## 0.3.0 — Hive Engine genérico
+- [x] Consultar wiki e índice de contratos oficiais.
+- [x] Índice local de 25 contratos documentados e descoberta de tabelas via getContract.
+- [x] Consultas find/findOne com paginação, projeção, índices e validação de filtros.
+- [x] Status, transações e blocos da sidechain.
+- [x] Order book, trades, delegações, cooldowns, coleções e instâncias NFT.
+- [x] Preservar 19 ferramentas anteriores e acrescentar 17.
+- [x] Testes offline e smoke test atualizados, documentação e versão.
+- [ ] Confirmar CI da 0.3.0 e validar chamadas em nodes reais.
+- [ ] Melhorar paginação para respostas truncadas, validar índices suportados e limites dos nodes.
+- [ ] Histórico de transferências por conta: requer indexador externo; não confundir com getTransactionInfo.
+- [ ] Cotação de swaps e histórico além do limite da tabela de trades: etapa futura.
+
 ## Próximas versões
-- 0.3.0: Hive Engine genérico (contratos, tabelas, find, findOne, blocos, transações e mercado).
 - 0.4.0: ferramentas sociais, comunidades, Snaps paginados e contas.
 - 0.5.0: failover, cache, limites globais e métricas.
 - 0.6.0: recursos MCP, catálogo OpenRPC aprimorado e pesquisa bilíngue.
