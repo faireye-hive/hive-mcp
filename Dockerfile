@@ -9,7 +9,7 @@ RUN apt-get update \
     && dpkg --compare-versions "$version" ge '3.5.10-1~deb13u1' \
     && dpkg-deb -x ./*.deb /patch \
     && mkdir -p /patch/var/lib/dpkg/status.d \
-    && { dpkg-deb -f ./*.deb; printf 'Status: install ok installed\\n'; } > /patch/var/lib/dpkg/status.d/libssl3t64
+    && { dpkg-deb -f ./*.deb; echo 'Status: install ok installed'; } > /patch/var/lib/dpkg/status.d/libssl3t64
 
 FROM node:24-trixie-slim AS build
 WORKDIR /app

@@ -163,7 +163,7 @@ For explicit HAFSQL SQL validation, install psql, set HAFSQL_SQL_PASSWORD to the
 
 RC.2 validated 41 representative RPC/REST checks, 127 offline tests, 5 smoke tests, Docker/Compose and npm audit (0 known findings). The separate SQL live job failed closed due to missing provider SSL. Image audit runs explicitly on a [scan] commit or workflow_dispatch; high/critical findings fail that job. See estado.md for observed results.
 
-RC.3 replaces the Docker runtime with distroless Node 24 Debian 13, without npm or shell, preserving UID 1000 for existing volumes. The rc.2 image scan reported 42 high/critical occurrences, largely from OS and globally installed npm; the new scan must confirm remediation. SQL remains experimental, local-only, TLS mandatory; [sql-live] explicitly triggers the independent SQL job. See CHANGELOG.md.
+RC.3 replaces the Docker runtime with distroless Node 24 Debian 13, without npm or shell, preserving UID 1000 for existing volumes. The rc.2 image scan reported 42 high/critical occurrences, largely from OS and globally installed npm; the new scan in run 47418198352 passed with zero high/critical findings after applying the actual corrected Debian libssl3t64 package to the digest-pinned runtime. Final metadata-format revalidation requested. SQL remains experimental, local-only, TLS mandatory; [sql-live] explicitly triggers the independent SQL job. See CHANGELOG.md.
 
 ## Tests
 
