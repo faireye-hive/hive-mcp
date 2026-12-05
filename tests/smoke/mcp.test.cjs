@@ -5,7 +5,7 @@ const {Client}=require('@modelcontextprotocol/sdk/client/index.js');
 const {StdioClientTransport}=require('@modelcontextprotocol/sdk/client/stdio.js');
 test('MCP starts, registers expected tools and denies write tools',{timeout:30000},async()=>{
  const client=new Client({name:'hive-mcp-test',version:'0.9.0'},{capabilities:{}});
- const transport=new StdioClientTransport({command:process.execPath,args:[path.resolve(__dirname,'../../dist/index.js')],env:{HIVE_OPENRPC_PATH:path.resolve(__dirname,'../fixtures/openrpc.json'),HAFSQL_OPENAPI_PATH:path.resolve(__dirname,'../fixtures/hafsql-openapi.json'),HAFSQL_SQL_ENABLED:'0',HIVE_MCP_MONITOR:'0',HIVE_MCP_DRAFTS:'0'}});
+ const transport=new StdioClientTransport({command:process.execPath,args:[path.resolve(__dirname,'../../dist/index.js')],env:{HIVE_OPENRPC_PATH:path.resolve(__dirname,'../fixtures/openrpc.json'),HAFSQL_OPENAPI_PATH:path.resolve(__dirname,'../fixtures/hafsql-openapi.json'),HAFSQL_REST_ENABLED:'1',HAFSQL_SQL_ENABLED:'0',HIVE_MCP_MONITOR:'0',HIVE_MCP_DRAFTS:'0'}});
  try{
   await client.connect(transport);
   const {tools}=await client.listTools();
@@ -28,6 +28,7 @@ test('MCP starts, registers expected tools and denies write tools',{timeout:3000
   assert.equal(JSON.parse(status.content[0].text).enabled,false);
   const haf=await client.callTool({name:'hafsql_list_endpoints',arguments:{query:'account'}});
   assert.equal(haf.isError,undefined);
+  assert.equal(haf._meta['hive-mcp/trust'],'untrusted-data');
   assert.equal(JSON.parse(haf.content[0].text)[0].path,'/accounts/{account}');
   const route=await client.callTool({name:'get_query_route',arguments:{topic:'engine_tokens'}});
   assert.equal(route.isError,undefined);
@@ -64,12 +65,15 @@ test('MCP starts, registers expected tools and denies write tools',{timeout:3000
 
 test('opt-in drafts remain unsigned and cannot self-approve',{timeout:30000},async()=>{
  const client=new Client({name:'draft-test',version:'0.9.0'},{capabilities:{}});
- const transport=new StdioClientTransport({command:process.execPath,args:[path.resolve(__dirname,'../../dist/index.js')],env:{HIVE_MCP_DRAFTS:'1',HIVE_MCP_DRAFT_ACCOUNT:'alice',HIVE_MCP_DRAFT_OPERATIONS:'vote',HAFSQL_SQL_ENABLED:'0',HIVE_MCP_MONITOR:'0'}});
+ const transport=new StdioClientTransport({command:process.execPath,args:[path.resolve(__dirname,'../../dist/index.js')],env:{HIVE_MCP_DRAFTS:'1',HIVE_MCP_DRAFT_ACCOUNT:'alice',HIVE_MCP_DRAFT_OPERATIONS:'vote',HAFSQL_REST_ENABLED:'0',HAFSQL_SQL_ENABLED:'0',HIVE_MCP_MONITOR:'0'}});
  try{
   await client.connect(transport);
   const result=await client.callTool({name:'prepare_hive_vote',arguments:{author:'bob',permlink:'test',weight:1000}});
   assert.equal(result.isError,undefined);
   const d=JSON.parse(result.content[0].text);
+  const disabledRest=await client.callTool({name:'hafsql_list_endpoints',arguments:{}});
+  assert.equal(disabledRest.isError,true);
+  await assert.rejects(()=>client.readResource({uri:'hive://schema/hafsql'}));
   assert.equal(d.signed,false);assert.equal(d.broadcast,false);
   assert.equal(d.requiresExternalApproval,true);
   assert.equal(d.payload.operations[0][1].voter,'alice');

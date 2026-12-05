@@ -14,14 +14,17 @@ export function buildHafQuery(q:Query){
  const sql='SELECT '+q.columns.map(ident).join(', ')+' FROM hafsql.'+ident(q.table)+' WHERE '+where.join(' AND ')+(q.orderBy?' ORDER BY '+ident(q.orderBy)+(q.descending?' DESC':' ASC'):'')+' LIMIT '+q.limit;
  return {sql,vars};
 }
-export function sqlEnabled(){return process.env.HAFSQL_SQL_ENABLED==='1'&&!!process.env.HAFSQL_SQL_PASSWORD;}
+export function sqlEnabled(env:NodeJS.ProcessEnv=process.env){return env.HIVE_MCP_TRANSPORT!=='http'&&env.HAFSQL_SQL_ENABLED==='1'&&!!env.HAFSQL_SQL_PASSWORD&&(env.HAFSQL_SQL_ALLOW_INSECURE!=='1'||env.HAFSQL_SQL_PASSWORD==='hafsql_public');}
+export function sqlTransportMode(env:NodeJS.ProcessEnv=process.env){return env.HAFSQL_SQL_ALLOW_INSECURE==='1'?'disable':'verify-full';}
 export function sqlConnectionEnv(env:NodeJS.ProcessEnv=process.env):NodeJS.ProcessEnv{
+ const mode=sqlTransportMode(env);
+ if(mode==='disable'&&(!sqlEnabled(env)||env.HAFSQL_SQL_PASSWORD!=='hafsql_public'))throw Error('Plaintext SQL requires explicit local opt-in and the documented public-role password only');
  const ca=env.HAFSQL_SSLROOTCERT||(existsSync('/etc/ssl/certs/ca-certificates.crt')?'/etc/ssl/certs/ca-certificates.crt':undefined);
- return {PATH:env.PATH||'/usr/bin:/bin',PGPASSWORD:env.HAFSQL_SQL_PASSWORD,PGCONNECT_TIMEOUT:'5',PGSSLMODE:'verify-full',PGGSSENCMODE:'disable',PGOPTIONS:'-c default_transaction_read_only=on -c statement_timeout=8000 -c lock_timeout=2000 -c search_path=pg_catalog',...(ca?{PGSSLROOTCERT:ca}:{})};
+ return {PATH:env.PATH||'/usr/bin:/bin',PGPASSWORD:env.HAFSQL_SQL_PASSWORD,PGCONNECT_TIMEOUT:'5',PGSSLMODE:mode,PGGSSENCMODE:'disable',PGOPTIONS:'-c default_transaction_read_only=on -c statement_timeout=8000 -c lock_timeout=2000 -c search_path=pg_catalog',...(ca?{PGSSLROOTCERT:ca}:{})};
 }
 let active=false;let recent:number[]=[];
 async function runHafSql(sql:string,vars:Record<string,string>={}):Promise<unknown[]>{
- if(!sqlEnabled())throw Error('SQL disabled: set HAFSQL_SQL_ENABLED=1 and HAFSQL_SQL_PASSWORD');
+ if(!sqlEnabled())throw Error('SQL disabled or policy rejected: local stdio, explicit opt-in and valid public-role credentials required');
  const now=Date.now();recent=recent.filter(t=>now-t<60000);if(active||recent.length>=10)throw Error('SQL busy or rate limited');recent.push(now);active=true;
  const args=['-X','-w','-q','-A','-t','-v','ON_ERROR_STOP=1','-h','hafsql-sql.mahdiyari.info','-p','5432','-U','hafsql_public','-d','haf_block_log'];
  for(const [k,v] of Object.entries(vars))args.push('-v',k+'='+v);

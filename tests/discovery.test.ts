@@ -22,3 +22,5 @@ describe('RPC schema checks',()=>{
 test('draft suggestions obey permissions',()=>{expect(searchTools('preparar transferencia',undefined,20,false).some(x=>x.name==='prepare_hive_transfer')).toBe(false);expect(searchTools('preparar transferencia',undefined,20,false,['transfer']).some(x=>x.name==='prepare_hive_transfer')).toBe(true);});
 
 test('monitor recommendations respect operator opt-in',()=>{expect(searchTools('monitorar preço token BEE',undefined,20,false).some(x=>x.name==='watch_token_price')).toBe(false);expect(searchTools('monitorar preço token BEE',undefined,3,false,[],true)[0]?.name).toBe('watch_token_price');});
+
+test('REST discovery recommendations require opt-in',()=>{expect(searchTools('hafsql','hafsql_rest',10,false)).toEqual([]);expect(searchTools('hafsql','hafsql_rest',10,false,[],false,true).length).toBeGreaterThan(0);});

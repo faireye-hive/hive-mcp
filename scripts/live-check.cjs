@@ -4,7 +4,7 @@ const {StdioClientTransport}=require('@modelcontextprotocol/sdk/client/stdio.js'
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const client=new Client({name:'hive-live-validation',version:'1'},{capabilities:{}});
-const transport=new StdioClientTransport({command:process.execPath,args:[path.resolve(__dirname,'../dist/index.js')],env:{HIVE_MCP_MONITOR:'0',HIVE_MCP_DRAFTS:'0',HAFSQL_SQL_ENABLED:'0',HIVE_MCP_TRANSPORT:'stdio',HIVE_OPENRPC_PATH:'',HAFSQL_OPENAPI_PATH:''}});
+const transport=new StdioClientTransport({command:process.execPath,args:[path.resolve(__dirname,'../dist/index.js')],env:{HIVE_MCP_MONITOR:'0',HIVE_MCP_DRAFTS:'0',HAFSQL_SQL_ENABLED:'0',HAFSQL_REST_ENABLED:'1',HIVE_MCP_TRANSPORT:'stdio',HIVE_OPENRPC_PATH:'',HAFSQL_OPENAPI_PATH:''}});
 const checks=[];
 async function call(name,args){
  const r=await client.callTool({name,arguments:args},undefined,{timeout:30000});

@@ -7,7 +7,9 @@ type Op={summary?:string;description?:string;parameters?:Param[]};
 type Spec={paths:Record<string,{get?:Op;parameters?:Param[]}>;components?:{parameters?:Record<string,Param>;schemas?:Record<string,unknown>}};
 let cache:Promise<Spec>|undefined;
 let expires=0;
+export function restEnabled(env:NodeJS.ProcessEnv=process.env){return env.HAFSQL_REST_ENABLED==='1';}
 export async function hafSpec(){
+ if(!restEnabled())throw Error('HAFSQL REST disabled: operator must set HAFSQL_REST_ENABLED=1');
  if(!cache||Date.now()>=expires){expires=Date.now()+300000;cache=(async()=>{const raw=process.env.HAFSQL_OPENAPI_PATH?await readFile(process.env.HAFSQL_OPENAPI_PATH,'utf8'):await request(BASE+'/openapi.json',undefined,10000000);if(raw.length>10000000)throw Error('OpenAPI too large');const spec=JSON.parse(raw);if(!spec.paths||typeof spec.paths!=='object'||Array.isArray(spec.paths))throw Error('Invalid HAFSQL OpenAPI');return spec as Spec;})().catch(e=>{cache=undefined;throw e;});}
  return cache;
 }

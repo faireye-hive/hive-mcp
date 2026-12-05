@@ -62,9 +62,13 @@ export function boundedJson(data:unknown,budget=responseBudget()):string {
  return JSON.stringify({truncated:true,originalChars:compact.length,preview});
 }
 
+// Advisory metadata only: clients must enforce safe rendering and permission boundaries.
+const untrustedMeta=()=>({'hive-mcp/trust':'untrusted-data','hive-mcp/render':'text-only'});
+
 // Create a successful JSON response
 export function successJson(data: unknown): Response {
   return {
+    _meta: untrustedMeta(),
     content: [
       {
         type: 'text',
@@ -78,6 +82,7 @@ export function successJson(data: unknown): Response {
 // Create a successful text response
 export function successText(text: string): Response {
   return {
+    _meta: untrustedMeta(),
     content: [
       {
         type: 'text',
@@ -90,6 +95,7 @@ export function successText(text: string): Response {
 // Create an error response
 export function errorResponse(message: string): Response {
   return {
+    _meta: untrustedMeta(),
     content: [
       {
         type: 'text',

@@ -1,5 +1,5 @@
-import { hafUrl,listHafEndpoints } from '../src/extensions/hafsql-rest';
-import { buildHafQuery,sqlEnabled,sqlConnectionEnv } from '../src/extensions/hafsql-db';
+import { hafUrl,listHafEndpoints,hafSpec,restEnabled } from '../src/extensions/hafsql-rest';
+import { buildHafQuery,sqlEnabled,sqlConnectionEnv,sqlTransportMode } from '../src/extensions/hafsql-db';
 import { rankReplies,compactPosts } from '../src/extensions/social';
 import fixture from './fixtures/hafsql-openapi.json';
 const spec=fixture as any;
@@ -24,3 +24,6 @@ describe('social compact results',()=>{
 });
 
 test('SQL enforces verified TLS, read-only and isolated libpq environment',()=>{const env=sqlConnectionEnv({HAFSQL_SQL_PASSWORD:'public-test',HAFSQL_SSLROOTCERT:'/trusted/ca.pem',PGSSLMODE:'disable',PGSERVICE:'untrusted',PGOPTIONS:'-c default_transaction_read_only=off'});expect(env.PGSSLMODE).toBe('verify-full');expect(env.PGSSLROOTCERT).toBe('/trusted/ca.pem');expect(env.PGGSSENCMODE).toBe('disable');expect(env.PGOPTIONS).toContain('default_transaction_read_only=on');expect(env.PGSERVICE).toBeUndefined();});
+
+test('both HAFSQL providers disabled by default',async()=>{expect(restEnabled({})).toBe(false);expect(sqlEnabled({})).toBe(false);const old=process.env.HAFSQL_REST_ENABLED;const spy=jest.spyOn(globalThis,'fetch');try{process.env.HAFSQL_REST_ENABLED='0';await expect(hafSpec()).rejects.toThrow('REST disabled');expect(spy).not.toHaveBeenCalled();}finally{spy.mockRestore();if(old===undefined)delete process.env.HAFSQL_REST_ENABLED;else process.env.HAFSQL_REST_ENABLED=old;}});
+test('plaintext is explicit, public-only and local-only',()=>{const env={HAFSQL_SQL_ENABLED:'1',HAFSQL_SQL_PASSWORD:'hafsql_public',HAFSQL_SQL_ALLOW_INSECURE:'1'};expect(sqlEnabled(env)).toBe(true);expect(sqlConnectionEnv(env).PGSSLMODE).toBe('disable');expect(sqlConnectionEnv(env).PGOPTIONS).toContain('default_transaction_read_only=on');expect(sqlTransportMode({})).toBe('verify-full');expect(sqlEnabled({...env,HAFSQL_SQL_PASSWORD:'private-secret'})).toBe(false);expect(()=>sqlConnectionEnv({...env,HAFSQL_SQL_PASSWORD:'private-secret'})).toThrow();expect(()=>sqlConnectionEnv({...env,HAFSQL_SQL_ENABLED:'0'})).toThrow();expect(sqlEnabled({...env,HIVE_MCP_TRANSPORT:'http'})).toBe(false);expect(()=>sqlConnectionEnv({...env,HIVE_MCP_TRANSPORT:'http'})).toThrow();});
