@@ -1,6 +1,8 @@
 # Changelog
 
 ## 1.0.0-rc.3
+- HAFSQL REST and SQL disabled by default; explicit local public-only plaintext SQL option, no automatic TLS downgrade.
+- Advisory untrusted-data metadata and client rendering/security guide.
 - Replace runtime with distroless Node 24 Debian 13; no npm/shell, preserve UID 1000.
 - Pin observed runtime digest and apply authenticated Debian libssl3t64 security package overlay; build and image scan passed in run 47418198352.
 - Harden HTTP header/body handling and RPC envelope checks.

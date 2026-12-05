@@ -141,9 +141,15 @@ Antes de alterar código, ler plano.md e estado.md, conferir a branch main e os 
 - [x] CHANGELOG e documentação de distribuição; npm permanece privado.
 - [x] CI funcional rc.3 47417897543: 128 offline, 5 smoke, Docker/Compose, pack, audit npm 0; Trivy reduziu 42 a 2 altos libssl3t64.
 - [x] Confirmar scan após overlay de pacote Debian corrigido e base por digest: run 47418198352, 0 HIGH/CRITICAL e 14 pacotes OS detectados.
-- [ ] Conferir revalidação final após ajuste de metadata.
+- [x] Revalidação final após ajuste de metadata: 47418437456 aprovada.
 - [x] Fixar digest da base runtime.
 - [ ] Revisão de segurança de aplicação mais ampla; carteira e SQL continuam experimentais/pendentes.
+
+## Ajuste de política HAFSQL na rc.3
+- [x] REST e SQL independentes, desativados por padrão; descoberta/recursos respeitam a configuração.
+- [x] SQL plaintext somente em stdio, opt-in duplo, endpoint/papel/senha públicos fixos, sem downgrade automático; manter SELECT limitado e READ ONLY.
+- [x] Metadados consultivos de dados não confiáveis; guia de renderização segura e prompt injection no cliente.
+- [ ] Confirmar CI e testar explicitamente PostgreSQL plaintext em ambiente autorizado; auditoria do frontend do assistente permanece separada.
 
 ## Próximas versões
 - 1.0.0 estável: somente após evidências e resolução de bloqueios relevantes.

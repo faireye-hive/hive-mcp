@@ -21,7 +21,7 @@ Endpoint http://127.0.0.1:3000/mcp. Configure a compatible MCP client with URL a
 
 ## Security boundary
 
-Single trusted operator, shared token grants access to all HTTP-enabled tools and optional shared watcher configuration/events. No OAuth, dynamic registration, per-user identities, multi-tenant isolation, browser CORS or public anonymous access. HTTP startup refuses HIVE_MCP_DRAFTS=1 or HAFSQL_SQL_ENABLED=1; local stdio continues to support the existing opt-in features. No signing/broadcast. HAFSQL REST remains available. Do not put credentials in URLs or logs.
+Single trusted operator, shared token grants access to all HTTP-enabled tools and optional shared watcher configuration/events. No OAuth, dynamic registration, per-user identities, multi-tenant isolation, browser CORS or public anonymous access. HTTP startup refuses HIVE_MCP_DRAFTS=1 or HAFSQL_SQL_ENABLED=1; local stdio continues to support the existing opt-in features. No signing/broadcast. HAFSQL REST is independently disabled by default; set HAFSQL_REST_ENABLED=1 to enable it. SQL remains forbidden over MCP HTTP, including the experimental plaintext option. Do not put credentials in URLs or logs.
 
 Loopback bind by default. Nonlocal 0.0.0.0 requires HIVE_MCP_HTTP_ALLOW_NONLOCAL=1; deploy behind a trusted HTTPS reverse proxy or private encrypted tunnel, with direct backend access blocked. Add exact public Host (including port if necessary) to HIVE_MCP_HTTP_ALLOWED_HOSTS, comma-separated; no wildcard. All Origin headers are rejected. Proxy must preserve Host and Authorization, enforce TLS, limits and avoid logging tokens. Never expose plaintext bearer authentication publicly. No claim of compatibility with ChatGPT's remote connector OAuth requirements.
 
